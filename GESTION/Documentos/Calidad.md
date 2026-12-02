@@ -23,7 +23,7 @@ Un paquete de la EDT está **terminado** solo si cumple las cinco condiciones, s
 4. Está **integrado** en la rama principal (`main`).
 5. Está **desplegado** donde alguien lo pueda ver funcionando (nodo transmitiendo, dashboard en su URL o demo).
 
-Acordada por todo el equipo el <FECHA_ACUERDO>; publicada en este repositorio y en el tablero del equipo.
+Acordada por todo el equipo el 2 de diciembre del 2026; publicada en este repositorio y en el tablero del equipo.
 
 ## 3. Prácticas que el equipo se compromete a sostener
 
