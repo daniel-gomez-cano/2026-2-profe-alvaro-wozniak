@@ -1,0 +1,501 @@
+# Bananin — Seguimiento semanal con EVM (valor ganado)
+
+> **Corte de este reporte: 4-dic-2026 (semana 6 de 8).** Seguimiento semana a semana desde el inicio de la ejecución (26-oct-2026). Proyecto IoT de clasificación de maduración de banano (ESP32-S3 + TCS34725 + MQ-135) · Gestión de Proyectos de Software · Univalle · Equipo: Daniel Gómez Cano (gerente), Santiago Avalo Monsalve, Edward Pinto Granados, Santiago Useche Tascón, John Sebastián Londoño y Jorman Botero.
+
+| Dato | Valor |
+|---|---|
+| Unidad de medida | **Horas-persona (h)** para PV, EV, AC y BAC |
+| **BAC** | **215 h** (26-oct → 16-dic-2026) |
+| Regla de avance | **0/100**: una actividad aporta EV solo cuando está terminada **y aceptada** |
+| Cortes reportados | S1 (1-nov) · S2 (8-nov) · S3 (15-nov) · S4 (22-nov) · S5 (29-nov) · S6 parcial (2-dic) · S6 al 4-dic |
+| Cálculo reproducible | `GESTION/Seguimiento/evm/calcular_evm.py` con los datos de `GESTION/Seguimiento/evm/datos/` |
+
+## Resumen del estado
+
+| Indicador | Valor al 4-dic | Semáforo |
+|---|---:|:--:|
+| PV (plan) | 160,3 h (74,6 % del BAC) | — |
+| EV (valor ganado) | 105,0 h (48,8 % del BAC) | — |
+| AC (costo real) | ≥ 189,0 h† | — |
+| SPI = EV / PV | **0,65** | 🔴 |
+| CPI = EV / AC | **≤ 0,56**† | 🔴 |
+| EAC = BAC / CPI | ≥ 387 h† (cota baja: EAC₂ = ≥ 299 h†) | — |
+| TCPI = (BAC − EV) / (BAC − AC) | ≥ 4,23† | 🔴 |
+
+† El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas.
+
+**Lectura:** el proyecto **mejoró de forma visible al cierre del 4-dic, pero sigue atrasado y con un costo superior al valor aceptado**. El EV pasó de 22 h (2-dic) a 105 h (4-dic) cuando se aceptaron el modelo de clasificación, la interfaz web, el envío por MQTT y el informe de concordancia (PR #16, #17, #19 y #20: A03, A08, A09, A10, A13 y A14, +83 h); el SPI subió de 0,15 a 0,65 y el CPI de 0,12 a ≤ 0,56†, todavía en rojo. El equipo aplicó al menos 189 h (88 % del BAC y 118 % de las horas que el plan preveía a esta fecha) y hay 105 h de entregables aceptados, lo que equivale a lo que el plan preveía tener hacia el 23-nov (≈ 11 días de atraso). Siguen sin valor ganado la prueba continua de 7 días (A04), la guía de etiquetado validada (A05), el seguimiento diario del dataset (A07), el LLM y las reglas (A11–A12), el chat con datos almacenados (A15) y las pruebas y la demo (A16–A18). Este documento muestra los cálculos, las causas comprobables en el repositorio, lo que sí avanzó y el plan de recuperación.
+
+### Lo que se aceptó el 4-dic y lo que todavía no cuenta como valor ganado
+
+**Aceptado el 4-dic (+83 h):** A09 y A10 con el PR #16 (cuaderno del modelo clasificador: limpieza, variables derivadas, validación por banano y comparación de 7 modelos en 3 conjuntos de variables; Random Forest final con exactitud 0,583 y acierto ±1 etapa de 0,945); A13 y A14 con el PR #17 (interfaz web en React: inicio con la última lectura, historial con filtros y descarga CSV, y pantalla del asistente); A03 con el PR #19 (firmware que publica las lecturas por MQTT con TLS, incorporado como submódulo `PI2/iot-mqtt-tls`) y A08 con el PR #20 (script de concordancia y etiquetas de dos etiquetadores: 54 de 54 sesiones, acuerdo exacto 74,1 %, diferencia ≤ 1 etapa 100 %, kappa ponderado cuadrático 0,895).
+
+La regla 0/100 solo reconoce actividades terminadas y aceptadas. Estos avances son reales y están en el repositorio, pero no completan el criterio de ninguna actividad pendiente:
+
+- **Dataset por encima de la meta:** 54 bananos (B002–B056) frente a los 25 planeados (216 %), 301 lecturas únicas y las cuatro etapas cubiertas de forma balanceada (11, 13, 14 y 16 bananos por etapa).
+- **Guía de etiquetado y fotos (PR #20):** el PR agregó `Archivos Varios/GUIA_ETIQUETADO.md` y las fotos de ejemplo E1–E4, pero la propia guía se declara «borrador v0.1» pendiente de la confirmación del bodeguero; por eso A05 sigue en 0 % hasta esa validación.
+- **Interfaz del asistente (PR #17):** la pantalla del chat y el contrato del API (`/api/chat`) ya están, pero el backend, la base de datos y el LLM que responden con datos almacenados no están en `main`; por eso A15 sigue en 0 %.
+- **Seguridad:** `secrets.h` se retiró del repositorio y se dejó un archivo de ejemplo (PR #15).
+- **Gestión documentada:** acta, EDT con RACI, requisitos, cronograma, presupuesto, plan de calidad y registro de 19 riesgos ya están en `main` (fuera del BAC de desarrollo).
+- **Esfuerzo sostenido:** entre 23 y 43 h por semana del equipo; al menos 189 h acumuladas.
+
+**SPI por entregable al corte** (PV y EV por entregable; el AC se reporta solo en total):
+
+| Entregable | PV (h) | EV (h) | SPI | Semáforo |
+|---|---:|---:|---:|:--:|
+| E1 Hardware, firmware y conectividad | 40,0 | 32,0 | 0,80 | 🔴 |
+| E2 Dataset, etiquetado y concordancia | 40,0 | 8,0 | 0,20 | 🔴 |
+| E3 Preprocesamiento y clasificación ML | 40,0 | 40,0 | 1,00 | 🟢 |
+| E4 Backend, LLM, tabla de contexto y reglas | 30,0 | 0,0 | 0,00 | 🔴 |
+| E5 Dashboard e historial | 10,3 | 25,0 | 2,42 | 🟢 |
+| E6 Chatbot | 0,0 | 0,0 | n/a (aún no inicia) | — |
+| E7 Integración, pruebas, documentación y demo | 0,0 | 0,0 | n/a (aún no inicia) | — |
+
+---
+
+## 1. Línea base y BAC
+
+### 1.1 Entregables principales (WBS) y porcentaje del BAC
+
+Los siete entregables salen de la «distribución del esfuerzo» del `Cronograma.md`; cada uno cuelga de un paquete de la EDT oficial (`EDT_Bananin_criterios_RACI.md`).
+
+| ID | Entregable | Paquete EDT | % del BAC | BAC parcial (h) |
+|---|---|---|---:|---:|
+| E1 | Hardware, firmware y conectividad (nodo ESP32-S3 + TCS34725 + MQ-135) | 2.1.1 | 18,6 % | 40 |
+| E2 | Dataset, etiquetado y concordancia | 2.1.2 | 18,6 % | 40 |
+| E3 | Preprocesamiento y clasificación ML | 2.1.2 | 18,6 % | 40 |
+| E4 | Backend, LLM, tabla de contexto y reglas | 2.2.1 | 14,0 % | 30 |
+| E5 | Dashboard e historial | 2.1.3 / 2.2.2 / 1 | 11,6 % | 25 |
+| E6 | Chatbot | 3 | 9,3 % | 20 |
+| E7 | Integración, pruebas, documentación y demo | 0 | 9,3 % | 20 |
+| | **TOTAL** | | **100 %** | **215** |
+
+### 1.2 Cronograma: semana de inicio y fin
+
+Semana 1 = 26-oct → 1-nov; semana 8 = 14-dic → 16-dic (fecha de entrega fijada por el curso). Para medir con la regla 0/100 cada entregable se descompone en actividades (A01–A18) con criterio de aceptación; la actividad A07 del cronograma (26 h) se partió en tres tramos (13 + 9 + 4 h) **sin cambiar el total**, para que un trabajo largo no dé un SPI artificialmente bajo.
+
+| Act. | Actividad | Entregable | Inicio | Fin | Sem. inicio | Sem. fin | Horas | % BAC | Criterio de aceptación (0/100) |
+|---|---|---|---|---|:-:|:-:|---:|---:|---|
+| A01 | Revisar el alcance y decidir sobre el MQ-135 | E1 | 26-oct | 27-oct | S1 | S1 | 4 | 1,9 % | Decisión sobre el MQ-135 acordada con el patrocinador y el equipo, por escrito. |
+| A02 | Verificar compras, conexiones, calibración y firmware | E1 | 26-oct | 29-oct | S1 | S1 | 14 | 6,5 % | TCS34725 y MQ-135 leen > 0 con LED encendido; calibración con blanco/gris; firmware cargado. |
+| A03 | Validar envío al backend, sesiones y desconexiones | E1 | 28-oct | 1-nov | S1 | S1 | 14 | 6,5 % | Toma enviada por HTTPS llega completa (2xx); 10 min sin WiFi: llegan todas, en orden, sin duplicados. |
+| A04 | Prueba de transmisión continua de 7 días | E1 | 26-oct | 1-nov | S1 | S1 | 8 | 3,7 % | ≥ 7 días continuos con ≥ 95 % de tomas recibidas con ambas lecturas (RNF01). |
+| A05 | Protocolo y guía visual de etiquetado E1–E4 | E2 | 26-oct | 29-oct | S1 | S1 | 6 | 2,8 % | Guía escrita y revisada antes de etiquetar, con criterios y fotos; escala validada por el bodeguero. |
+| A06 | Adquirir los 25 bananos e iniciar el seguimiento | E2 | 26-oct | 30-oct | S1 | S1 | 4 | 1,9 % | ≥ 25 bananos con ID único y primeros registros (RF06). |
+| A07.1 | Sesiones y revisión de datos, tramo 1 (30-oct → 8-nov) | E2 | 30-oct | 8-nov | S1 | S2 | 13 | 6,0 % | Sesiones registradas (≥ 1/día/banano) y datos revisados en el tramo. |
+| A07.2 | Sesiones y revisión de datos, tramo 2 (9 → 15-nov) | E2 | 9-nov | 15-nov | S3 | S3 | 9 | 4,2 % | Igual, para el tramo; sin huecos de más de 1 día por banano. |
+| A07.3 | Completar el seguimiento y cerrar el dataset (16 → 18-nov) | E2 | 16-nov | 18-nov | S4 | S4 | 4 | 1,9 % | 25 bananos con seguimiento completo y 100 % de sesiones con etiqueta de los dos etiquetadores. |
+| A08 | Acuerdo entre etiquetadores y kappa ponderado | E2 | 16-nov | 18-nov | S4 | S4 | 4 | 1,9 % | Informe con % ±1 y kappa ponderado cuadrático con script del repo (RF09). |
+| A09 | Limpiar datos, variables y particiones por banano | E3 | 19-nov | 22-nov | S4 | S4 | 14 | 6,5 % | Variables de RF11 y particiones por banano sin fuga (RF13). |
+| A10 | Entrenar y comparar dos modelos | E3 | 23-nov | 27-nov | S5 | S5 | 26 | 12,1 % | 2 modelos × 2 configuraciones con matriz de confusión, exactitud y ±1 etapa (RF14). |
+| A11 | Tabla de contexto, LLM y reglas | E4 | 19-nov | 30-nov | S4 | S6 | 20 | 9,3 % | Tabla de contexto validada por el cliente; JSON de esquema fijo; reglas con casos de prueba. |
+| A12 | Integrar clasificador y decisión comercial (H4) | E4 | 28-nov | 2-dic | S5 | S6 | 10 | 4,7 % | Misma acción ≥ 18/20, 100 % JSON válido, ≥ 10/12 escenarios correctos. |
+| A13 | Dashboard y vista del último dato | E5 | 3-dic | 6-dic | S6 | S6 | 12 | 5,6 % | Muestra RGB, COV, etapa, vida útil, destino y justificación; se actualiza sin recargar. |
+| A14 | Historial, filtros y descarga PDF/CSV | E5 | 3-dic | 8-dic | S6 | S7 | 13 | 6,0 % | Lista, filtros por fecha y etapa, descarga PDF/CSV idéntica a lo filtrado. |
+| A15 | Chatbot y consultas sobre datos almacenados | E6 | 5-dic | 9-dic | S6 | S7 | 20 | 9,3 % | Responde con datos almacenados y dice cuando el dato no existe. |
+| A16 | Pruebas de integración y aceptación | E7 | 10-dic | 12-dic | S7 | S7 | 8 | 3,7 % | Criterios de aceptación de la EDT verificados con evidencia. |
+| A17 | README, configuración, evidencias y demostración | E7 | 10-dic | 15-dic | S7 | S8 | 9 | 4,2 % | Una persona externa reproduce instalación y una lectura solo con el README. |
+| A18 | Demostración de punta a punta y entrega (H5) | E7 | 16-dic | 16-dic | S8 | S8 | 3 | 1,4 % | Demo en vivo completa; el cliente confirma que la recomendación le sirve. |
+| | **Total** | | | | | | **215** | **100 %** | |
+
+Hitos del cronograma: H1 9-oct · H2 21-oct · H3 18-nov · H4 2-dic · H5 16-dic (demo y entrega).
+
+### 1.3 BAC definido y justificado
+
+**Mi BAC = 215 · unidades: horas-persona.**
+
+- **Por qué horas:** el plan del repositorio está en horas (40 + 40 + 40 + 30 + 25 + 20 + 20 = 215) y el trabajo real se puede registrar en horas sin fricción; así PV, EV y AC quedan en la **misma unidad** (regla de validez 4).
+- **Por qué no pesos:** el presupuesto en dinero ($163.232 COP, `Presupuesto.md`) cubre solo hardware y bananos; el esfuerzo del equipo no cuesta dinero en este proyecto.
+- **Por qué no puntos de historia:** el proyecto no tiene backlog estimado en puntos.
+- **Fuera del BAC:** el trabajo anterior al 26-oct (Acta, requisitos, EDT, compras) y la redacción de entregables de la materia (Calidad, Riesgos, este seguimiento) no entran en AC.
+
+### 1.4 PV acumulado por semana (completo desde el inicio)
+
+PV repartido linealmente por día calendario entre el inicio y el fin de cada actividad (método del codelab).
+
+| Semana | Fecha de corte | PV semanal (h) | **PV acumulado (h)** | PV acumulado (% BAC) |
+|---|---|---:|---:|---:|
+| S0 | 25-oct | 0,0 | **0,0** | 0,0 % |
+| S1 | 1-nov | 53,9 | **53,9** | 25,1 % |
+| S2 | 8-nov | 9,1 | **63,0** | 29,3 % |
+| S3 | 15-nov | 9,0 | **72,0** | 33,5 % |
+| S4 | 22-nov | 28,7 | **100,7** | 46,8 % |
+| S5 | 29-nov | 41,7 | **142,3** | 66,2 % |
+| S6 | 6-dic | 36,3 | **178,7** | 83,1 % |
+| S7 | 13-dic | 30,3 | **209,0** | 97,2 % |
+| S8 | 16-dic | 6,0 | **215,0** | 100,0 % |
+
+### 1.5 Reglas de validez (se verificaron antes de calcular)
+
+- ✅ **BAC definido y fijo** (215 h). No se ha aprobado ningún cambio de alcance; el registro de cambios está en la sección 6.
+- ✅ **PV = % del plan que debería estar listo a la fecha** (tabla 1.4, calculado con código a partir de las fechas de la tabla 1.2).
+- ✅ **EV solo sube con actividades terminadas y aceptadas** (regla 0/100, sección 2): ninguna actividad aporta «70 %».
+- ✅ **AC = horas realmente reportadas por cada integrante** (secciones 3 y 8.1), no las planeadas. Son aproximaciones del propio equipo, no un registro continuo (ver limitaciones, sección 8.3).
+- ✅ **PV, EV y AC en la misma unidad:** horas-persona.
+
+---
+
+## 2. Regla 0/100 y registro de aceptaciones
+
+**Definición de «aceptada»** (coherente con la definición de terminado del equipo, `Calidad.md`): la actividad cumple su criterio **y** la evidencia está en la rama `main` mediante un Pull Request revisado por una persona distinta de quien lo escribió. La fecha de aceptación es la del merge. Mientras no se cumpla, la actividad vale **0 %**.
+
+| Act. | Horas | Estado al 4-dic | Fecha de aceptación | Evidencia / por qué no |
+|---|---:|:-:|---|---|
+| A01 | 4 | ✅ Aceptada | 9-nov | PR #5 (9-nov): cronograma y presupuesto incluyen el MQ-135 (2 unidades), que el acta ya incorporaba como segundo sensor |
+| A02 | 14 | ✅ Aceptada | 18-nov | PR #9 (firmware, 18-nov) y PR #11 («Sensor listo para crear el dataset», 18-nov); calibración documentada en `PI2/Banano-iot/GUIA_DATASET.md` |
+| A03 | 14 | ✅ Aceptada | 4-dic | PR #19 (mezclado el 4-dic, aprobado por dos revisores distintos del autor): incorpora como submódulo `PI2/iot-mqtt-tls` (repositorio `Edward-Pinto/iot-mqtt-tls`) el firmware que publica en tiempo real las lecturas del TCS34725 y del MQ-135 por MQTT con TLS hacia el broker de la clase y la base de datos en AWS EC2 (según la descripción del PR); el firmware reconecta solo al broker y trae pruebas unitarias. Criterio adaptado a MQTT con TLS; no hay evidencia escrita de la prueba de 10 min sin WiFi |
+| A04 | 8 | ⬜ No aceptada (EV = 0) | — | No hay evidencia de la prueba continua de 7 días: el firmware MQTT es de los días 3 y 4-dic y no hay registro de un periodo continuo con ≥ 95 % de tomas recibidas. |
+| A05 | 6 | ⬜ No aceptada (EV = 0) | — | El PR #20 (4-dic) agregó `Archivos Varios/GUIA_ETIQUETADO.md` y las fotos E1–E4, pero la guía se declara «borrador v0.1» pendiente de la confirmación del bodeguero y el criterio exige la escala validada. Entra en cuanto se documente esa validación. |
+| A06 | 4 | ✅ Aceptada | 2-dic | PR #12 y #13 (2-dic): 54 bananos con ID único (B002–B056) y 301 lecturas únicas en 13 archivos CSV de `PI2/Banano-iot/datasets/` |
+| A07.1 | 13 | ⬜ No aceptada (EV = 0) | — | No hay sesiones en el tramo 30-oct → 8-nov: el primer archivo del dataset es del 19-nov. |
+| A07.2 | 9 | ⬜ No aceptada (EV = 0) | — | No hay sesiones en el tramo 9 → 15-nov. |
+| A07.3 | 4 | ⬜ No aceptada (EV = 0) | — | Los 54 bananos del dataset se midieron **una sola vez** (cada uno tiene un único día de medición y una única etapa): no es el seguimiento diario de 25 bananos que exige el criterio, aunque el PR #20 ya aporta el doble etiquetado de las 54 sesiones. |
+| A08 | 4 | ✅ Aceptada | 4-dic | PR #20 (mezclado el 4-dic, aprobado por dos revisores distintos del autor): `Archivos Varios/concordancia.py` y las etiquetas de dos etiquetadores (`Etiquedo/etiquetador_A.csv` y `etiquetador_B.csv`, 54 sesiones cada uno). Informe generado con ese script (`evm/datos/concordancia_informe.md`): 54 de 54 sesiones etiquetadas por ambos, acuerdo exacto 74,1 %, diferencia ≤ 1 etapa 100 %, kappa ponderado cuadrático 0,895 |
+| A09 | 14 | ✅ Aceptada | 4-dic | PR #16 (mezclado el 4-dic, 2 aprobaciones de revisores distintos del autor): cuaderno `PI2/Banano-iot/Modelado/Bananin.ipynb` con limpieza y análisis exploratorio, variables derivadas (cromaticidad r y g, NGRDI, H, S y log MQ) y validación `StratifiedGroupKFold` agrupada por `id_banano` (ningún banano está a la vez en entrenamiento y prueba; el escalado va dentro del Pipeline) |
+| A10 | 26 | ✅ Aceptada | 4-dic | PR #16 (4-dic): 7 clasificadores (regresión logística, KNN, SVM, árbol, Random Forest, Gradient Boosting y referencia Dummy) sobre 3 conjuntos de variables (color original, color derivado y color + MQ-135), 4 folds × 5 semillas; reporta exactitud, F1, MAE y acierto ±1 etapa, con matriz de confusión; Random Forest final: exactitud 0,583 y ±1 etapa 0,945 en validación cruzada |
+| A11 | 20 | ⬜ No aceptada (EV = 0) | — | No hay en `main` una tabla de contexto agronómica validada por el cliente ni código del LLM. |
+| A12 | 10 | ⬜ No aceptada (EV = 0) | — | Depende de la tabla de contexto y del LLM (A11): no hay en `main` ni la tabla validada ni el LLM, aunque el clasificador (A10) ya está aceptado. |
+| A13 | 12 | ✅ Aceptada | 4-dic | PR #17 (mezclado el 4-dic, aprobado por dos revisores distintos del autor): pantalla Inicio de `INTERFAZ/Frontend` con R·G·B·Clear, índice COV, etapa, vida útil, destino recomendado y justificación; actualización automática cada 10 s contra el API definido en el README del frontend (el backend y la base de datos no se incluyen en ese PR) |
+| A14 | 13 | ✅ Aceptada | 4-dic | PR #17 (4-dic): pantalla Historial con lista de sesiones, filtros por fecha y etapa y descarga CSV de lo filtrado (no incluye PDF) |
+| A15 | 20 | ⬜ No aceptada (EV = 0) | — | Programada desde el 5-dic. El PR #17 (4-dic) ya trae la pantalla del asistente y el contrato del API (`/api/chat`), pero en `main` no están el backend, la base de datos ni el LLM que responden con datos almacenados y avisan cuando el dato no existe. |
+| A16 | 8 | ⬜ No aceptada (EV = 0) | — | Programada para después del corte (aún no corresponde). |
+| A17 | 9 | ⬜ No aceptada (EV = 0) | — | Programada para después del corte (aún no corresponde). |
+| A18 | 3 | ⬜ No aceptada (EV = 0) | — | Programada para después del corte (aún no corresponde). |
+
+**EV acumulado al 4-dic:** A01 (4 h) + A02 (14 h) + A06 (4 h) + A09 (14 h) + A10 (26 h) + A13 (12 h) + A14 (13 h) + A03 (14 h) + A08 (4 h) = **105 h**.
+
+> **Nota sobre el dataset.** En `main` hay 54 bananos (B002–B056) y 301 lecturas únicas en 13 archivos CSV (distribución por etapa: E1 = 11, E2 = 13, E3 = 14, E4 = 16 bananos). Es trabajo real y útil, pero se recolectó con un diseño distinto al de la línea base (una medición por banano en lugar del seguimiento diario de 25). Por eso la regla 0/100 reconoce A06 y A08 (informe de concordancia sobre el doble etiquetado) y deja A07.1–A07.3 en cero por su propio criterio (seguimiento diario de 25 bananos); el cambio de diseño se trata en la sección 6 como cambio de alcance que debe aprobar el patrocinador, no se «cuela» en el EV. El modelo (A09–A10) sí se acepta porque su criterio —variables, particiones por banano sin fuga, modelos comparados con matriz de confusión, exactitud y ±1 etapa— se cumple sobre el dataset disponible.
+
+---
+
+## 3. Curva S (PV, EV y AC acumulados)
+
+### 3.1 Tabla de la curva S
+
+| Semana | Corte | PV sem. (h) | **PV acum. (h)** | EV sem. (h) | **EV acum. (h)** | AC sem. (h) | **AC acum. (h)** |
+|---|---|---:|---:|---:|---:|---:|---:|
+| 0 | 25-oct | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 |
+| 1 | 1-nov | 53,9 | **53,9** | 0,0 | **0,0** | 23,0 | **23,0** |
+| 2 | 8-nov | 9,1 | **63,0** | 0,0 | **0,0** | 26,0 | **49,0** |
+| 3 | 15-nov | 9,0 | **72,0** | 4,0 | **4,0** | 32,0 | **81,0** |
+| 4 | 22-nov | 28,7 | **100,7** | 14,0 | **18,0** | 32,0 | **113,0** |
+| 5 | 29-nov | 41,7 | **142,3** | 0,0 | **18,0** | 43,0 | **156,0** |
+| 6 (parcial) | 2-dic | 7,7 | **150,0** | 4,0 | **22,0** | 33,0 | **189,0** |
+| 6 (al 4-dic) | 4-dic | 10,3 | **160,3** | 83,0 | **105,0** | sin registrar | **≥ 189,0†** |
+| 6 (completa) | 6-dic | 36,3 | **178,7** | — | — | — | — |
+| 7 | 13-dic | 30,3 | **209,0** | — | — | — | — |
+| 8 | 16-dic | 6,0 | **215,0** | — | — | — | — |
+
+En la semana 6 hay dos cortes: el del 2-dic (PV semanal = acumulado al 2-dic menos el del 29-nov) y el del 4-dic (incremento respecto del 2-dic). La semana 6 completa, la 7 y la 8 solo tienen PV porque todavía no ocurren.
+
+† El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas.
+
+### 3.2 Gráfico
+
+![Curva S de Bananin: PV, EV y AC acumulados](evm/curva_S_Bananin.png)
+
+### 3.3 Interpretación de la posición de las tres líneas
+
+- **AC (verde) sube casi en línea recta y cruza al PV (azul) en la semana 3.** El equipo reportó entre 23 y 43 h por semana; al 4-dic lleva al menos 189 h frente a 160 h planeadas (118 %). Se está gastando **más esfuerzo del que el plan suponía**, no menos.
+- **EV (naranja) por debajo de PV y de AC, pero con un salto el 4-dic.** Con 105 h frente a 160 h planeadas, SV = −55,3 h: el proyecto sigue **atrasado**, aunque la brecha se redujo de −128,0 h (2-dic) a −55,3 h. La línea es un escalón porque cada actividad aporta todo su valor el día que se acepta: sube el 9-nov (A01), el 18-nov (A02), el 2-dic (A06), el 4-dic (A03, A08, A09, A10, A13, A14) y está plana entre esas fechas.
+- **La distancia vertical entre AC y EV (≥ 84 h, CV = −84,0 h†)** es el esfuerzo que todavía no se convirtió en actividades aceptadas: se gastan ≈ **1,8 h por cada hora de valor aceptado** (eran 8,6 h el 2-dic).
+- **Brecha que se cierra, pero no del todo:** EV se separó de PV desde la semana 1 y la distancia creció hasta el 2-dic; el salto del 4-dic (+83 h) acerca EV a PV (SPI de 0,15 a 0,65). Para terminar el plan quedan 110 h de valor por ganar (nube, LLM y reglas, chat con datos almacenados, pruebas y demo) en 12 días y con una capacidad de ≈ 61 h: las tres líneas no convergen antes del 16-dic sin un recorte de alcance aprobado (sección 5).
+
+---
+
+## 4. Seguimiento semanal (tabla de indicadores por corte)
+
+**Semáforo.** SPI y CPI: 🟢 ≥ 0,95 · 🟡 0,85–0,94 · 🔴 < 0,85. SV y CV toman el color de su índice. TCPI: 🟢 ≤ 1,0 · 🟡 ≤ 1,2 · 🔴 > 1,2. **Regla de acción:** si SPI o CPI < 0,90 hay al menos una acción correctiva específica.
+
+**Fórmulas.** SV = EV − PV · CV = EV − AC · SPI = EV / PV · CPI = EV / AC · EAC = BAC / CPI · ETC = EAC − AC · VAC = BAC − EAC · TCPI = (BAC − EV) / (BAC − AC). Como referencia de realismo se muestra también EAC₂ = AC + (BAC − EV) (el sobrecosto fue puntual). Cuando CPI = 0 (EV = 0), EAC = BAC / CPI **no está definido**; en ese caso se usa EAC₂.
+
+### Corte S1 — 1-nov-2026
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | fijo | — | 215 h | — |
+| PV | % plan × BAC | 25,1 % × 215 | **53,9 h** | — |
+| EV | Σ horas de actividades aceptadas | ninguna aceptada | **0,0 h** | — |
+| AC | horas reportadas acumuladas | Σ horas hasta el corte | **23,0 h** | — |
+| SV | EV − PV | 0,0 − 53,9 | −53,9 h | 🔴 |
+| CV | EV − AC | 0,0 − 23,0 | −23,0 h | 🔴 |
+| SPI | EV / PV | 0,0 / 53,9 | **0,00** | 🔴 |
+| CPI | EV / AC | 0,0 / 23,0 | **0,00** | 🔴 |
+| EAC | BAC / CPI | CPI = 0 → no definido; EAC₂ = AC + (BAC − EV) = 23,0 + (215 − 0) | 238 h (EAC₂) | — |
+| ETC | EAC₂ − AC | 238 − 23,0 | 215 h | — |
+| VAC | BAC − EAC₂ | 215 − 238 | −23 h | — |
+| TCPI | (BAC − EV) / (BAC − AC) | (215 − 0,0) / (215 − 23,0) | 1,12 | 🟡 |
+
+- **Causa concreta del atraso / sobrecosto:** En la semana se reportaron 23 h. La línea base no estaba aprobada: la propuesta de cronograma y presupuesto se abrió el 1-nov (PR #5) y solo se mezcló el 9-nov. La decisión sobre el MQ-135 (A01) seguía abierta: el propio cronograma del 1-nov pedía «resolver la discrepancia del MQ-135». El primer commit del firmware es del 13-nov (se mezcló en `main` el 18-nov). EV = 0 aunque el plan ya cargaba 53,9 h (25 % del BAC) en esta semana, concentradas en hardware (A01–A06).
+- **Clasificación:** SPI 0,00 🔴 · CPI 0,00 🔴 → ambos < 0,90: se exige acción correctiva.
+- **Acción correctiva:** Congelar formalmente la línea base v1.0 por actividades, con fecha y registro de cambios (sección 6), y empezar a registrar las horas cada día desde el 3-dic (CA-1).
+- **Responsable / fecha:** Daniel Gómez / Jorman Botero · 3-dic
+
+### Corte S2 — 8-nov-2026
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | fijo | — | 215 h | — |
+| PV | % plan × BAC | 29,3 % × 215 | **63,0 h** | — |
+| EV | Σ horas de actividades aceptadas | ninguna aceptada | **0,0 h** | — |
+| AC | horas reportadas acumuladas | Σ horas hasta el corte | **49,0 h** | — |
+| SV | EV − PV | 0,0 − 63,0 | −63,0 h | 🔴 |
+| CV | EV − AC | 0,0 − 49,0 | −49,0 h | 🔴 |
+| SPI | EV / PV | 0,0 / 63,0 | **0,00** | 🔴 |
+| CPI | EV / AC | 0,0 / 49,0 | **0,00** | 🔴 |
+| EAC | BAC / CPI | CPI = 0 → no definido; EAC₂ = AC + (BAC − EV) = 49,0 + (215 − 0) | 264 h (EAC₂) | — |
+| ETC | EAC₂ − AC | 264 − 49,0 | 215 h | — |
+| VAC | BAC − EAC₂ | 215 − 264 | −49 h | — |
+| TCPI | (BAC − EV) / (BAC − AC) | (215 − 0,0) / (215 − 49,0) | 1,30 | 🔴 |
+
+- **Causa concreta del atraso / sobrecosto:** En la semana se reportaron 26 h. Sin cambios de fondo: los PR #5 (cronograma y presupuesto) y #6 (calidad) se mezclaron recién el 9-nov; las actividades de hardware y dataset siguen sin evidencia aceptada. El plan de esta semana era A07.1 (sesiones de datos) y no había dataset.
+- **Clasificación:** SPI 0,00 🔴 · CPI 0,00 🔴 → ambos < 0,90: se exige acción correctiva.
+- **Acción correctiva:** Priorizar la ruta crítica de la demo (A03 y dataset aceptado) antes que historial y chatbot, como ya prevé el plan de R-08 (CA-2).
+- **Responsable / fecha:** Daniel Gómez · 4-dic
+
+### Corte S3 — 15-nov-2026
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | fijo | — | 215 h | — |
+| PV | % plan × BAC | 33,5 % × 215 | **72,0 h** | — |
+| EV | Σ horas de actividades aceptadas | 4 | **4,0 h** | — |
+| AC | horas reportadas acumuladas | Σ horas hasta el corte | **81,0 h** | — |
+| SV | EV − PV | 4,0 − 72,0 | −68,0 h | 🔴 |
+| CV | EV − AC | 4,0 − 81,0 | −77,0 h | 🔴 |
+| SPI | EV / PV | 4,0 / 72,0 | **0,06** | 🔴 |
+| CPI | EV / AC | 4,0 / 81,0 | **0,05** | 🔴 |
+| EAC | BAC / CPI | 215 / 0,05 | 4354 h | — |
+| ETC | EAC − AC | 4354 − 81,0 | 4273 h | — |
+| VAC | BAC − EAC | 215 − 4354 | −4139 h | — |
+| TCPI | (BAC − EV) / (BAC − AC) | (215 − 4,0) / (215 − 81,0) | 1,57 | 🔴 |
+
+Referencia: EAC₂ = 81,0 + (215 − 4,0) = 292 h (VAC₂ = −77 h).
+
+- **Causa concreta del atraso / sobrecosto:** En la semana se reportaron 32 h. A01 se aceptó el 9-nov (acta, presupuesto y cronograma coinciden en el MQ-135), pero el firmware abrió su PR #9 el 13-nov y esperó 5 días para ser mezclado; el PR #7 (seguimiento) sigue abierto desde el 10-nov. Es un cuello de botella de **revisión**, no de trabajo: el valor existe pero no está aceptado.
+- **Clasificación:** SPI 0,06 🔴 · CPI 0,05 🔴 → ambos < 0,90: se exige acción correctiva.
+- **Acción correctiva:** Revisar cada Pull Request en ≤ 48 h y limitar el trabajo en curso a 4 actividades (CA-5).
+- **Responsable / fecha:** Edward Pinto · 3-dic
+
+### Corte S4 — 22-nov-2026
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | fijo | — | 215 h | — |
+| PV | % plan × BAC | 46,8 % × 215 | **100,7 h** | — |
+| EV | Σ horas de actividades aceptadas | 4 + 14 | **18,0 h** | — |
+| AC | horas reportadas acumuladas | Σ horas hasta el corte | **113,0 h** | — |
+| SV | EV − PV | 18,0 − 100,7 | −82,7 h | 🔴 |
+| CV | EV − AC | 18,0 − 113,0 | −95,0 h | 🔴 |
+| SPI | EV / PV | 18,0 / 100,7 | **0,18** | 🔴 |
+| CPI | EV / AC | 18,0 / 113,0 | **0,16** | 🔴 |
+| EAC | BAC / CPI | 215 / 0,16 | 1350 h | — |
+| ETC | EAC − AC | 1350 − 113,0 | 1237 h | — |
+| VAC | BAC − EAC | 215 − 1350 | −1135 h | — |
+| TCPI | (BAC − EV) / (BAC − AC) | (215 − 18,0) / (215 − 113,0) | 1,93 | 🔴 |
+
+Referencia: EAC₂ = 113,0 + (215 − 18,0) = 310 h (VAC₂ = −95 h).
+
+- **Causa concreta del atraso / sobrecosto:** En la semana se reportaron 32 h. A02 se aceptó el 18-nov (PR #9 y #11: firmware y «sensor listo para crear el dataset»). El dataset empezó el 19-nov, tres semanas después de lo planeado (A07.1 debía empezar el 30-oct). A03 (envío a backend) no empezó y la guía de etiquetado (A05) no existe en `main`.
+- **Clasificación:** SPI 0,18 🔴 · CPI 0,16 🔴 → ambos < 0,90: se exige acción correctiva.
+- **Acción correctiva:** Empezar de inmediato A03 (envío a la nube) y la guía de etiquetado E1–E4 (A05), y pasar el frontend a quienes no tienen carga en el tablero (CA-2 y CA-3).
+- **Responsable / fecha:** Daniel Gómez · 3-dic
+
+### Corte S5 — 29-nov-2026
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | fijo | — | 215 h | — |
+| PV | % plan × BAC | 66,2 % × 215 | **142,3 h** | — |
+| EV | Σ horas de actividades aceptadas | 4 + 14 | **18,0 h** | — |
+| AC | horas reportadas acumuladas | Σ horas hasta el corte | **156,0 h** | — |
+| SV | EV − PV | 18,0 − 142,3 | −124,3 h | 🔴 |
+| CV | EV − AC | 18,0 − 156,0 | −138,0 h | 🔴 |
+| SPI | EV / PV | 18,0 / 142,3 | **0,13** | 🔴 |
+| CPI | EV / AC | 18,0 / 156,0 | **0,12** | 🔴 |
+| EAC | BAC / CPI | 215 / 0,12 | 1863 h | — |
+| ETC | EAC − AC | 1863 − 156,0 | 1707 h | — |
+| VAC | BAC − EAC | 215 − 1863 | −1648 h | — |
+| TCPI | (BAC − EV) / (BAC − AC) | (215 − 18,0) / (215 − 156,0) | 3,34 | 🔴 |
+
+Referencia: EAC₂ = 156,0 + (215 − 18,0) = 353 h (VAC₂ = −138 h).
+
+- **Causa concreta del atraso / sobrecosto:** En la semana se reportaron 43 h. EV no se mueve: los archivos del dataset del 19 al 29-nov están en los PR #12 (abierto el 19-nov) y #13 (29-nov), todavía sin revisar. Parte de esas horas fueron sesiones de medición (archivos del 23 al 29-nov) que aún no están aceptadas. Además, el modelo (A09–A10) y el LLM (A11) estaban planificados y no pueden empezar sin dataset aceptado ni guía de etiquetado.
+- **Clasificación:** SPI 0,13 🔴 · CPI 0,12 🔴 → ambos < 0,90: se exige acción correctiva.
+- **Acción correctiva:** Mezclar los PR del dataset esta semana (CA-5), abrir la reunión diaria de 10 min con el tablero (CA-4) y fijar la ruta crítica (CA-2).
+- **Responsable / fecha:** Daniel Gómez / Edward Pinto · 3-dic
+
+### Corte S6 parcial — 2-dic-2026
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | fijo | — | 215 h | — |
+| PV | % plan × BAC | 69,8 % × 215 | **150,0 h** | — |
+| EV | Σ horas de actividades aceptadas | 4 + 14 + 4 | **22,0 h** | — |
+| AC | horas reportadas acumuladas | Σ horas hasta el corte | **189,0 h** | — |
+| SV | EV − PV | 22,0 − 150,0 | −128,0 h | 🔴 |
+| CV | EV − AC | 22,0 − 189,0 | −167,0 h | 🔴 |
+| SPI | EV / PV | 22,0 / 150,0 | **0,15** | 🔴 |
+| CPI | EV / AC | 22,0 / 189,0 | **0,12** | 🔴 |
+| EAC | BAC / CPI | 215 / 0,12 | 1847 h | — |
+| ETC | EAC − AC | 1847 − 189,0 | 1658 h | — |
+| VAC | BAC − EAC | 215 − 1847 | −1632 h | — |
+| TCPI | (BAC − EV) / (BAC − AC) | (215 − 22,0) / (215 − 189,0) | 7,42 | 🔴 |
+
+Referencia: EAC₂ = 189,0 + (215 − 22,0) = 382 h (VAC₂ = −167 h).
+
+- **Causa concreta del atraso / sobrecosto:** En la semana se reportaron 33 h. Los PR #12 y #13 se mezclaron el 2-dic (A06 aceptada, +4 h). A07, A08 y toda la cadena posterior (A09–A15) siguen en cero y se acumula trabajo para la última quincena: R-17 (concentración del trabajo entre el 3 y el 16-dic) está materializándose.
+- **Clasificación:** SPI 0,15 🔴 · CPI 0,12 🔴 → ambos < 0,90: se exige acción correctiva.
+- **Acción correctiva:** Plan de recuperación completo, CA-1 a CA-6 (sección 5): CR-01 de recorte de alcance al docente, repartir la carga y revisar cada PR en ≤ 48 h.
+- **Responsable / fecha:** Daniel Gómez · 3 a 5-dic (ver sección 5)
+
+### Corte S6 cierre 4-dic — 4-dic-2026
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | fijo | — | 215 h | — |
+| PV | % plan × BAC | 74,6 % × 215 | **160,3 h** | — |
+| EV | Σ horas de actividades aceptadas | 4 + 14 + 14 + 4 + 4 + 14 + 26 + 12 + 13 | **105,0 h** | — |
+| AC | horas reportadas acumuladas | Σ horas reportadas hasta el 2-dic (faltan las del 3 y 4-dic) | **≥ 189,0 h†** | — |
+| SV | EV − PV | 105,0 − 160,3 | −55,3 h | 🔴 |
+| CV | EV − AC | 105,0 − 189,0 | −84,0 h | 🔴 |
+| SPI | EV / PV | 105,0 / 160,3 | **0,65** | 🔴 |
+| CPI | EV / AC | 105,0 / 189,0 | **≤ 0,56†** | 🔴 |
+| EAC | BAC / CPI | 215 / 0,56 | 387 h | — |
+| ETC | EAC − AC | 387 − 189,0 | 198 h | — |
+| VAC | BAC − EAC | 215 − 387 | −172 h | — |
+| TCPI | (BAC − EV) / (BAC − AC) | (215 − 105,0) / (215 − 189,0) | 4,23 | 🔴 |
+
+Referencia: EAC₂ = 189,0 + (215 − 105,0) = 299 h (VAC₂ = −84 h).
+
+† El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas.
+
+- **Causa concreta del atraso / sobrecosto:** Entre el 3 y el 4-dic todavía no hay horas registradas (AC provisional). El 4-dic se mezclaron cuatro PR, todos con dos aprobaciones de revisores distintos del autor: el #16 (cuaderno del modelo clasificador; A09 y A10), el #17 (interfaz web en React; A13 y A14), el #19 (firmware con publicación por MQTT con TLS, como submódulo; A03) y el #20 (script de concordancia y etiquetas de dos etiquetadores, kappa 0,895; A08): el EV sube de 22 a 105 h en dos días. Siguen sin valor la prueba continua de 7 días (A04), la guía de etiquetado validada por el bodeguero (A05), el seguimiento diario del dataset (A07), el LLM y las reglas (A11–A12) y el chat con datos almacenados (A15). El valor llegó a `main` recién el 4-dic, por eso los cortes anteriores no lo registran.
+- **Clasificación:** SPI 0,65 🔴 · CPI 0,56 🔴 → ambos < 0,90: se exige acción correctiva.
+- **Acción correctiva:** Registrar en KAN-31 las horas del 3 y 4-dic para completar el AC; seguir la ruta crítica recortada de CA-2 (A11–A12, A15, A16–A18), validar la guía con el bodeguero (A05) y mantener la revisión de PR en ≤ 48 h (CA-5).
+- **Responsable / fecha:** Daniel Gómez / Jorman Botero · 5-dic
+
+---
+
+## 5. Acciones correctivas y plan de recuperación
+
+Estado de partida (4-dic): quedan **110 h** de valor por ganar y 12 días hasta el 16-dic, pero del BAC solo restan como máximo **26 h** (TCPI ≥ 4,23†). La capacidad también es limitada: al ritmo reciente (36 h/semana, promedio de S3–S5) caben ≈ 61 h hasta el 16-dic, mientras que terminar todo el plan exigiría ≈ 64 h/semana (1,8 veces el ritmo actual). Aun con eficiencia perfecta (CPI = 1) el EV final llegaría a ≈ 166 h (77 % del BAC). Como la fecha está fijada por el curso, la única salida es **recortar alcance y trabajar distinto**: terminar menos actividades, pero terminadas y aceptadas.
+
+| ID | Acción correctiva (específica) | Tipo | Responsable | Fecha | Cómo se verifica |
+|---|---|---|---|---|---|
+| CA-1 | Registrar las horas **cada día** por persona y por actividad en una hoja compartida; cerrar los viernes (riesgo R-19, que ya se materializó: el AC de este reporte es una aproximación reportada por cada integrante). | Forma de trabajar | Jorman Botero | desde 3-dic | AC del corte S6 y S7 medido, no recordado |
+| CA-2 | **Congelar la ruta crítica de la demo** y recortar lo demás (plan de R-08): 1) A11–A12 LLM y reglas, 2) A15 asistente con datos almacenados (10 preguntas mínimas, RF29), 3) A16–A18 pruebas y demo, 4) validación de la guía por el bodeguero (A05). El envío por MQTT (A03), el modelo (A09–A10), el dashboard, el historial y el informe de concordancia (A08) ya se aceptaron el 4-dic. Registrar el nuevo BAC en el control de cambios (sección 6). | Recortar alcance | Daniel Gómez (aprueba el docente) | 4-dic | CR-01 aprobado y BAC revisado antes del 5-dic |
+| CA-3 | **Asignar cada actividad pendiente a una persona con fecha** en el tablero (cada tarea ligada a A01–A18) y rebalancear la carga entre los seis integrantes, de modo que ninguno concentre el trabajo crítico de la demo. | Reasignar | Daniel Gómez | 3-dic | Cada actividad de la ruta crítica con responsable y fecha en el tablero |
+| CA-4 | Reunión diaria de 10 min y semanal de 30 min con el tablero (SPI/CPI al día); disparador de R-08: SPI < 0,90 o un paquete 5 días sin avance. | Forma de trabajar | Daniel Gómez | desde 3-dic | Acta de cada reunión en el repositorio |
+| CA-5 | **Revisar cada Pull Request en ≤ 48 h** y limitar el trabajo en curso a 4 actividades: los PR #12 y #7 esperaron 13 y 22 días, y mientras tanto el valor no contó como aceptado. | Forma de trabajar | Edward Pinto (merge) | 3-dic | Edad máxima de PR abierto ≤ 2 días |
+| CA-6 | **Cambio de alcance CR-01:** reconocer el dataset transversal ya recolectado (54 bananos, 301 lecturas, 4 etapas) como base de A06–A08, y exigir a cambio la validación de la guía de etiquetado por el bodeguero (A05); el doble etiquetado con kappa ya se aceptó (A08). Si el patrocinador lo aprueba, el EV de A07/A08 se reconoce **desde la fecha de aprobación**, no hacia atrás. | Recortar alcance | Daniel Gómez / Edward Pinto (aprueba el docente) | 5-dic | Acta de aprobación en el repositorio |
+
+### Qué cabe en la capacidad que queda
+
+Orden de prioridad de CA-2 sobre las actividades aún no aceptadas, con las horas de la línea base y una capacidad de ≈ 61 h hasta el 16-dic (supuesto: se mantiene el ritmo de S3–S5). Las horas de la línea base son las del plan original; el CR-01 debe reducir el alcance dentro de cada actividad para que la ruta crítica quepa.
+
+| Prioridad | Actividad | Horas | Acumulado (h) | ¿Cabe? |
+|---:|---|---:|---:|:-:|
+| 1 | A05 Protocolo y guía visual de etiquetado E1–E4 | 6 | 6 | ✅ |
+| 2 | A11 Tabla de contexto, LLM y reglas | 20 | 26 | ✅ |
+| 3 | A12 Integrar clasificador y decisión comercial (H4) | 10 | 36 | ✅ |
+| 4 | A18 Demostración de punta a punta y entrega (H5) | 3 | 39 | ✅ |
+| 5 | A15 Chatbot y consultas sobre datos almacenados | 20 | 59 | ✅ |
+| 6 | A16 Pruebas de integración y aceptación | 8 | 67 | ⛔ recortar o mover |
+| 7 | A17 README, configuración, evidencias y demostración | 9 | 76 | ⛔ recortar o mover |
+| 8 | A07.3 Completar el seguimiento y cerrar el dataset (16 → 18-nov) | 4 | 80 | ⛔ recortar o mover |
+| 9 | A04 Prueba de transmisión continua de 7 días | 8 | 88 | ⛔ recortar o mover |
+
+---
+
+## 6. Control de cambios de la línea base
+
+La línea base **no se modifica porque el proyecto se atrasó**; solo cambia con un cambio de alcance aprobado y registrado.
+
+| Versión | Fecha | Cambio | Motivo | Aprobó | Estado |
+|---|---|---|---|---|---|
+| v1.0 | al mezclar este documento | Línea base por actividades A01–A18 sobre el cronograma y presupuesto del PR #5 (9-nov); A07 dividida en 13 + 9 + 4 h (el total no cambia) | Que 0/100 no genere un SPI artificialmente bajo | Equipo (revisión del PR de este documento) | Vigente |
+| CR-01 | 2-dic-2026 | Recorte de alcance y reconocimiento del dataset transversal (acciones CA-2 y CA-6) | Atraso acumulado y capacidad insuficiente para el plan original | **Pendiente: patrocinador (docente)** | Propuesto, no aplicado |
+
+Hasta que CR-01 se apruebe, todos los cálculos de este documento usan la línea base v1.0 sin cambios.
+
+---
+
+## 7. Reporte ejecutivo final del seguimiento
+
+Cierre del seguimiento a la fecha de entrega (4-dic-2026). Se actualiza con el corte del 16-dic.
+
+### 7.1 Evolución de SPI y CPI semana a semana
+
+| Corte | PV | EV | AC | SPI | CPI | Semáforo SPI | Semáforo CPI | Lectura |
+|---|---:|---:|---:|---:|---:|:--:|:--:|---|
+| S1 (1-nov) | 53,9 | 0,0 | 23,0 | 0,00 | 0,00 | 🔴 | 🔴 | Sin valor aceptado; la semana cargada del plan no avanzó. |
+| S2 (8-nov) | 63,0 | 0,0 | 49,0 | 0,00 | 0,00 | 🔴 | 🔴 | Sin cambios; la línea base aún se estaba cerrando. |
+| S3 (15-nov) | 72,0 | 4,0 | 81,0 | 0,06 | 0,05 | 🔴 | 🔴 | Primer valor (A01), pero el esfuerzo no se convierte en entregables aceptados. |
+| S4 (22-nov) | 100,7 | 18,0 | 113,0 | 0,18 | 0,16 | 🔴 | 🔴 | Mejor SPI del periodo gracias a A02; sigue en rojo. |
+| S5 (29-nov) | 142,3 | 18,0 | 156,0 | 0,13 | 0,12 | 🔴 | 🔴 | EV plana mientras PV sigue subiendo: el SPI cae. |
+| S6 parcial (2-dic) | 150,0 | 22,0 | 189,0 | 0,15 | 0,12 | 🔴 | 🔴 | Sube A06; el AC ya consume casi todo el BAC sin cubrir ML, LLM ni dashboard. |
+| S6 cierre 4-dic (4-dic) | 160,3 | 105,0 | ≥ 189,0† | 0,65 | ≤ 0,56† | 🔴 | 🔴 | Salto de EV (+83 h) con el envío por MQTT (A03), el informe de concordancia (A08), el modelo (A09–A10) y la interfaz (A13–A14): SPI y CPI mejoran, siguen en rojo; el CPI es una cota superior hasta registrar las horas del 3 y 4-dic. |
+
+† El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas.
+
+**Tendencia:** SPI y CPI estuvieron en rojo en todos los cortes. El SPI subió de 0 a un máximo provisional en S4, volvió a caer en S5 porque el plan siguió avanzando (de 100,7 a 142,3 h) mientras el EV quedó plano, y **mejora con el salto del 4-dic**, de 0,15 a 0,65. El CPI fue 0,05 en S3, 0,16 en S4, 0,12 en S5, 0,12 en S6 parcial, 0,56 en S6 cierre 4-dic; durante cinco semanas la causa común fue que las horas trabajadas no llegaban a ser entregables aceptados, y el 4-dic empezaron a convertirse (el CPI del 4-dic es una cota superior mientras no se registren las horas del 3 y 4-dic).
+
+### 7.2 EAC final frente al BAC
+
+| Método | Fórmula | Cálculo | EAC (h) | VAC = BAC − EAC (h) | Lectura |
+|---|---|---|---:|---:|---|
+| EAC₁ (tendencia de eficiencia) | BAC / CPI | 215 / 0,56 | ≥ 387† | ≤ −172† | Cota alta, poco realista: supone que la ineficiencia actual se mantiene todo el proyecto. |
+| EAC₂ (sobrecosto puntual) | AC + (BAC − EV) | 189,0 + (215 − 105,0) | ≥ 299† | ≤ −84† | Cota baja: lo que falta se hace tal como se planeó. |
+
+**EAC final comparado con el BAC:** en el mejor caso (EAC₂) el proyecto costaría **al menos 299 h frente a un BAC de 215 h** (39 % por encima). Esto no es alcanzable en el tiempo que queda: el cuello de botella es la capacidad (61 h hasta el 16-dic), no el presupuesto. Por eso el pronóstico realista es **cumplir solo la ruta crítica recortada** (CA-2) y reportar el resto como alcance no entregado. TCPI ≥ 4,23† 🔴: se exigiría una eficiencia de al menos 4,23 veces la planeada para cerrar en el BAC; con un TCPI mayor que 1,2 se considera casi imposible.
+
+### 7.3 Lecciones aprendidas del seguimiento con EVM
+
+1. **La línea base se aprobó tarde.** El cronograma y el presupuesto se mezclaron el 9-nov (PR #5), dos semanas después de empezar a ejecutar, y la línea base por actividades solo se formaliza con este documento. Los cortes S1 y S2 se midieron contra un plan que el equipo todavía no había cerrado. *Para la próxima:* aprobar y congelar la línea base **antes** del primer día de ejecución.
+2. **El costo real se registró tarde y de memoria.** El riesgo R-19 se identificó, pero no se llevó el registro desde la primera semana; el AC de este reporte son aproximaciones de cada integrante. *Para la próxima:* una hoja compartida de horas diaria desde el día 1.
+3. **La regla 0/100 evidenció algo que el porcentaje de avance «a ojo» habría ocultado:** 54 bananos medidos y un firmware funcionando no equivalen a un dataset aceptado ni a un modelo, y hasta el 2-dic 189 h de esfuerzo solo habían producido 22 h de valor aceptado. Dividir A07 en tres tramos lo hizo más visible; cuando el modelo y la interfaz se revisaron y aceptaron el 4-dic, el valor subió a 105 h.
+4. **Un cambio de diseño sin control de cambios distorsiona el EV.** El dataset se recolectó con otro diseño (una medición por banano) sin registrar el cambio; por eso hay trabajo real que no aparece como valor ganado. *Para la próxima:* cualquier cambio de protocolo pasa por un CR antes de ejecutarse.
+5. **La revisión de Pull Requests fue el cuello de botella más medible:** el PR #12 esperó 13 días y el #7 22. Valor producido pero sin aceptar no cuenta. *Para la próxima:* revisión en ≤ 48 h y límite de trabajo en curso.
+6. **Las horas de las dos primeras semanas (49 h) no produjeron ninguna actividad aceptada.** No estaba definido qué debía quedar terminado y aceptado cada semana. *Para la próxima:* cada semana se acuerda qué actividades deben quedar cerradas, con su criterio de aceptación a la vista.
+7. **El SPI es una alarma temprana solo si se mide cada semana.** El semáforo en rojo desde S1 habría activado el disparador de R-08 (SPI < 0,90) desde el 1-nov y adelantado el plan de recorte más de un mes.
+8. **Integrar el valor al final distorsiona el seguimiento semanal.** El modelo, la interfaz, el envío por MQTT y el informe de concordancia (83 h) solo llegaron a `main` el 4-dic, así que los cortes de S1 a S6 parcial no los veían. *Para la próxima:* integrar en `main` por incrementos pequeños cada semana, para que el EV refleje el avance real a tiempo.
+
+---
+
+## 8. Datos, reproducibilidad y limitaciones
+
+### 8.1 Horas reales reportadas por semana
+
+Cada integrante reportó sus horas aproximadas dedicadas al proyecto (sin contar la redacción de entregables de la materia) en la tarea **KAN-31** del tablero de Jira. El detalle por persona está en `evm/datos/horas_reales.csv`.
+
+| Semana | Integrantes que reportaron | AC semanal (h) | AC acumulado (h) |
+|---|:-:|---:|---:|
+| S1 | 6 de 6 | 23,0 | 23,0 |
+| S2 | 6 de 6 | 26,0 | 49,0 |
+| S3 | 6 de 6 | 32,0 | 81,0 |
+| S4 | 6 de 6 | 32,0 | 113,0 |
+| S5 | 6 de 6 | 43,0 | 156,0 |
+| S6 parcial | 6 de 6 | 33,0 | 189,0 |
+| S6 cierre 4-dic | 0 de 6 | sin registrar | ≥ 189,0† |
+
+
+† El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas. Las horas del 3 y 4-dic se agregan como filas `persona,S6B,horas` en `evm/datos/horas_reales.csv` y el script recalcula el corte.
+
+### 8.2 Cómo se recalcula
+
+```
+python3 GESTION/Seguimiento/evm/calcular_evm.py --datos GESTION/Seguimiento/evm/datos --salida GESTION/Seguimiento/evm
+```
+
+El script recalcula PV (por día calendario), EV (por fecha de aceptación), AC y todos los indicadores, comprueba las identidades (SV = EV − PV, CV = EV − AC, EAC × CPI = BAC, PV final = BAC) y regenera `curva_S_Bananin.png` y `resultados.json`.
+
+### 8.3 Limitaciones
+
+- **AC aproximado:** son horas recordadas por cada integrante, no un registro continuo. Aumentan la incertidumbre del CPI, pero no cambian el sentido de la conclusión mientras el AC real no sea menor que el EV (105 h): el SPI no depende de las horas y está en rojo en todos los cortes.
+- **Horas del 3 y 4-dic sin registrar:** el AC y el CPI del corte del 4-dic son provisionales (el AC real es mayor y el CPI real menor); no afectan al SPI ni al EV.
+- **Criterio aplicado a A03, A08, A09–A14:** A09 y A10 se aceptan por el contenido del cuaderno del PR #16 (el criterio pide 2 modelos × 2 configuraciones; hay 7 modelos × 3 conjuntos de variables). A13 y A14 se aceptan por lo que implementa la interfaz del PR #17 (A14 sin descarga PDF; el criterio dice PDF/CSV). A03 se acepta con el criterio adaptado a MQTT con TLS (el criterio original habla de HTTPS): el envío en tiempo real y la reconexión están implementados y revisados (PR #19), pero no hay evidencia escrita de la prueba de 10 min sin WiFi. A08 se acepta porque el PR #20 aporta el script y las etiquetas de los dos etiquetadores; el informe se generó con ese script el 4-dic (`evm/datos/concordancia_informe.md`). La conexión de la interfaz con el backend y la base de datos no se incluye en el PR #17; A15 no se acepta porque depende de esa parte.
+- **Criterio de aceptación por evidencia en `main`:** si existe trabajo terminado fuera del repositorio (por ejemplo una guía de etiquetado o un informe de kappa en otro lugar), aporta EV desde la fecha en que se publique y se revise.
+- **Reparto de horas dentro de cada entregable:** los totales por entregable son los del cronograma; el reparto por actividad (A01–A18) es una decisión de este seguimiento.
+- **Fuentes:** `Cronograma.md`, `Presupuesto.md`, `EDT_Bananin_criterios_RACI.md`, `Requisitos.md`, `Calidad.md`, `Riesgos_proyecto_Bananin.md`, historial de Pull Requests y commits del repositorio, y las horas reportadas por el equipo en la tarea KAN-31 de Jira.
+

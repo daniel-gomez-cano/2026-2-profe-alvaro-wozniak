@@ -1,0 +1,418 @@
+{
+ "bac": 215.0,
+ "base": [
+  {
+   "semana": "S0",
+   "fecha": "2026-10-25",
+   "pv_sem": 0.0,
+   "pv": 0.0,
+   "pct": 0.0
+  },
+  {
+   "semana": "S1",
+   "fecha": "2026-11-01",
+   "pv_sem": 53.9,
+   "pv": 53.9,
+   "pct": 25.069767441860463
+  },
+  {
+   "semana": "S2",
+   "fecha": "2026-11-08",
+   "pv_sem": 9.100000000000001,
+   "pv": 63.0,
+   "pct": 29.30232558139535
+  },
+  {
+   "semana": "S3",
+   "fecha": "2026-11-15",
+   "pv_sem": 9.0,
+   "pv": 72.0,
+   "pct": 33.48837209302326
+  },
+  {
+   "semana": "S4",
+   "fecha": "2026-11-22",
+   "pv_sem": 28.66666666666667,
+   "pv": 100.66666666666667,
+   "pct": 46.821705426356594
+  },
+  {
+   "semana": "S5",
+   "fecha": "2026-11-29",
+   "pv_sem": 41.66666666666667,
+   "pv": 142.33333333333334,
+   "pct": 66.20155038759691
+  },
+  {
+   "semana": "S6",
+   "fecha": "2026-12-06",
+   "pv_sem": 36.333333333333314,
+   "pv": 178.66666666666666,
+   "pct": 83.10077519379846
+  },
+  {
+   "semana": "S7",
+   "fecha": "2026-12-13",
+   "pv_sem": 30.333333333333343,
+   "pv": 209.0,
+   "pct": 97.20930232558139
+  },
+  {
+   "semana": "S8",
+   "fecha": "2026-12-16",
+   "pv_sem": 6.0,
+   "pv": 215.0,
+   "pct": 100.0
+  }
+ ],
+ "cortes": [
+  {
+   "corte": "S1",
+   "fecha": "2026-11-01",
+   "pv_sem": 53.9,
+   "pv": 53.9,
+   "ev_sem": 0.0,
+   "ev": 0,
+   "ac_sem": 23.0,
+   "ac": 23.0,
+   "sv": -53.9,
+   "cv": -23.0,
+   "spi": 0.0,
+   "cpi": 0.0,
+   "eac1": null,
+   "eac2": 238.0,
+   "eac3": null,
+   "etc1": null,
+   "vac1": null,
+   "etc2": 215.0,
+   "vac2": -23.0,
+   "tcpi": 1.1197916666666667,
+   "rag_spi": "rojo",
+   "rag_cpi": "rojo",
+   "rag_tcpi": "ambar",
+   "personas": {
+    "Santiago Avalo": 5.0,
+    "Daniel Gómez": 4.0,
+    "Santiago Useche": 3.0,
+    "Edward Pinto": 0.0,
+    "John Londoño": 5.0,
+    "Jorman Botero": 6.0
+   },
+   "ac_incompleto": false,
+   "aceptadas": []
+  },
+  {
+   "corte": "S2",
+   "fecha": "2026-11-08",
+   "pv_sem": 9.100000000000001,
+   "pv": 63.0,
+   "ev_sem": 0,
+   "ev": 0,
+   "ac_sem": 26.0,
+   "ac": 49.0,
+   "sv": -63.0,
+   "cv": -49.0,
+   "spi": 0.0,
+   "cpi": 0.0,
+   "eac1": null,
+   "eac2": 264.0,
+   "eac3": null,
+   "etc1": null,
+   "vac1": null,
+   "etc2": 215.0,
+   "vac2": -49.0,
+   "tcpi": 1.2951807228915662,
+   "rag_spi": "rojo",
+   "rag_cpi": "rojo",
+   "rag_tcpi": "rojo",
+   "personas": {
+    "Santiago Avalo": 6.0,
+    "Daniel Gómez": 2.0,
+    "Santiago Useche": 3.0,
+    "Edward Pinto": 0.0,
+    "John Londoño": 8.0,
+    "Jorman Botero": 7.0
+   },
+   "ac_incompleto": false,
+   "aceptadas": []
+  },
+  {
+   "corte": "S3",
+   "fecha": "2026-11-15",
+   "pv_sem": 9.0,
+   "pv": 72.0,
+   "ev_sem": 4,
+   "ev": 4,
+   "ac_sem": 32.0,
+   "ac": 81.0,
+   "sv": -68.0,
+   "cv": -77.0,
+   "spi": 0.05555555555555555,
+   "cpi": 0.04938271604938271,
+   "eac1": 4353.75,
+   "eac2": 292.0,
+   "eac3": 76990.5,
+   "etc1": 4272.75,
+   "vac1": -4138.75,
+   "etc2": 211.0,
+   "vac2": -77.0,
+   "tcpi": 1.5746268656716418,
+   "rag_spi": "rojo",
+   "rag_cpi": "rojo",
+   "rag_tcpi": "rojo",
+   "personas": {
+    "Santiago Avalo": 8.0,
+    "Daniel Gómez": 4.0,
+    "Santiago Useche": 2.0,
+    "Edward Pinto": 5.0,
+    "John Londoño": 6.0,
+    "Jorman Botero": 7.0
+   },
+   "ac_incompleto": false,
+   "aceptadas": [
+    "A01"
+   ]
+  },
+  {
+   "corte": "S4",
+   "fecha": "2026-11-22",
+   "pv_sem": 28.66666666666667,
+   "pv": 100.66666666666667,
+   "ev_sem": 14,
+   "ev": 18,
+   "ac_sem": 32.0,
+   "ac": 113.0,
+   "sv": -82.66666666666667,
+   "cv": -95.0,
+   "spi": 0.17880794701986755,
+   "cpi": 0.1592920353982301,
+   "eac1": 1349.7222222222222,
+   "eac2": 310.0,
+   "eac3": 7029.483539094651,
+   "etc1": 1236.7222222222222,
+   "vac1": -1134.7222222222222,
+   "etc2": 197.0,
+   "vac2": -95.0,
+   "tcpi": 1.9313725490196079,
+   "rag_spi": "rojo",
+   "rag_cpi": "rojo",
+   "rag_tcpi": "rojo",
+   "personas": {
+    "Santiago Avalo": 4.0,
+    "Daniel Gómez": 8.0,
+    "Santiago Useche": 5.0,
+    "Edward Pinto": 8.0,
+    "John Londoño": 2.0,
+    "Jorman Botero": 5.0
+   },
+   "ac_incompleto": false,
+   "aceptadas": [
+    "A01",
+    "A02"
+   ]
+  },
+  {
+   "corte": "S5",
+   "fecha": "2026-11-29",
+   "pv_sem": 41.66666666666667,
+   "pv": 142.33333333333334,
+   "ev_sem": 0,
+   "ev": 18,
+   "ac_sem": 43.0,
+   "ac": 156.0,
+   "sv": -124.33333333333334,
+   "cv": -138.0,
+   "spi": 0.12646370023419204,
+   "cpi": 0.11538461538461539,
+   "eac1": 1863.3333333333333,
+   "eac2": 353.0,
+   "eac3": 13656.58024691358,
+   "etc1": 1707.3333333333333,
+   "vac1": -1648.3333333333333,
+   "etc2": 197.0,
+   "vac2": -138.0,
+   "tcpi": 3.3389830508474576,
+   "rag_spi": "rojo",
+   "rag_cpi": "rojo",
+   "rag_tcpi": "rojo",
+   "personas": {
+    "Santiago Avalo": 12.0,
+    "Daniel Gómez": 11.0,
+    "Santiago Useche": 7.0,
+    "Edward Pinto": 7.0,
+    "John Londoño": 3.0,
+    "Jorman Botero": 3.0
+   },
+   "ac_incompleto": false,
+   "aceptadas": [
+    "A01",
+    "A02"
+   ]
+  },
+  {
+   "corte": "S6p",
+   "fecha": "2026-12-02",
+   "pv_sem": 7.666666666666657,
+   "pv": 150.0,
+   "ev_sem": 4,
+   "ev": 22,
+   "ac_sem": 33.0,
+   "ac": 189.0,
+   "sv": -128.0,
+   "cv": -167.0,
+   "spi": 0.14666666666666667,
+   "cpi": 0.1164021164021164,
+   "eac1": 1847.0454545454547,
+   "eac2": 382.0,
+   "eac3": 11493.855371900827,
+   "etc1": 1658.0454545454547,
+   "vac1": -1632.0454545454547,
+   "etc2": 193.0,
+   "vac2": -167.0,
+   "tcpi": 7.423076923076923,
+   "rag_spi": "rojo",
+   "rag_cpi": "rojo",
+   "rag_tcpi": "rojo",
+   "personas": {
+    "Santiago Avalo": 3.0,
+    "Daniel Gómez": 8.0,
+    "Santiago Useche": 1.0,
+    "Edward Pinto": 7.0,
+    "John Londoño": 10.0,
+    "Jorman Botero": 4.0
+   },
+   "ac_incompleto": false,
+   "aceptadas": [
+    "A01",
+    "A02",
+    "A06"
+   ]
+  },
+  {
+   "corte": "S6b",
+   "fecha": "2026-12-04",
+   "pv_sem": 10.333333333333343,
+   "pv": 160.33333333333334,
+   "ev_sem": 83,
+   "ev": 105,
+   "ac_sem": 0,
+   "ac": 189.0,
+   "sv": -55.33333333333334,
+   "cv": -84.0,
+   "spi": 0.6548856548856549,
+   "cpi": 0.5555555555555556,
+   "eac1": 387.0,
+   "eac2": 299.0,
+   "eac3": 491.3428571428571,
+   "etc1": 198.0,
+   "vac1": -172.0,
+   "etc2": 110.0,
+   "vac2": -84.0,
+   "tcpi": 4.230769230769231,
+   "rag_spi": "rojo",
+   "rag_cpi": "rojo",
+   "rag_tcpi": "rojo",
+   "personas": {},
+   "ac_incompleto": true,
+   "aceptadas": [
+    "A01",
+    "A02",
+    "A03",
+    "A06",
+    "A08",
+    "A09",
+    "A10",
+    "A13",
+    "A14"
+   ]
+  }
+ ],
+ "aceptaciones": {
+  "A01": [
+   "2026-11-09",
+   "PR #5 (9-nov): cronograma y presupuesto incluyen el MQ-135 (2 unidades), que el acta ya incorporaba como segundo sensor"
+  ],
+  "A02": [
+   "2026-11-18",
+   "PR #9 (firmware, 18-nov) y PR #11 («Sensor listo para crear el dataset», 18-nov); calibración documentada en `PI2/Banano-iot/GUIA_DATASET.md`"
+  ],
+  "A06": [
+   "2026-12-02",
+   "PR #12 y #13 (2-dic): 54 bananos con ID único (B002–B056) y 301 lecturas únicas en 13 archivos CSV de `PI2/Banano-iot/datasets/`"
+  ],
+  "A09": [
+   "2026-12-04",
+   "PR #16 (mezclado el 4-dic, 2 aprobaciones de revisores distintos del autor): cuaderno `PI2/Banano-iot/Modelado/Bananin.ipynb` con limpieza y análisis exploratorio, variables derivadas (cromaticidad r y g, NGRDI, H, S y log MQ) y validación `StratifiedGroupKFold` agrupada por `id_banano` (ningún banano está a la vez en entrenamiento y prueba; el escalado va dentro del Pipeline)"
+  ],
+  "A10": [
+   "2026-12-04",
+   "PR #16 (4-dic): 7 clasificadores (regresión logística, KNN, SVM, árbol, Random Forest, Gradient Boosting y referencia Dummy) sobre 3 conjuntos de variables (color original, color derivado y color + MQ-135), 4 folds × 5 semillas; reporta exactitud, F1, MAE y acierto ±1 etapa, con matriz de confusión; Random Forest final: exactitud 0,583 y ±1 etapa 0,945 en validación cruzada"
+  ],
+  "A13": [
+   "2026-12-04",
+   "PR #17 (mezclado el 4-dic, aprobado por dos revisores distintos del autor): pantalla Inicio de `INTERFAZ/Frontend` con R·G·B·Clear, índice COV, etapa, vida útil, destino recomendado y justificación; actualización automática cada 10 s contra el API definido en el README del frontend (el backend y la base de datos no se incluyen en ese PR)"
+  ],
+  "A14": [
+   "2026-12-04",
+   "PR #17 (4-dic): pantalla Historial con lista de sesiones, filtros por fecha y etapa y descarga CSV de lo filtrado (no incluye PDF)"
+  ],
+  "A03": [
+   "2026-12-04",
+   "PR #19 (mezclado el 4-dic, aprobado por dos revisores distintos del autor): incorpora como submódulo `PI2/iot-mqtt-tls` (repositorio `Edward-Pinto/iot-mqtt-tls`) el firmware que publica en tiempo real las lecturas del TCS34725 y del MQ-135 por MQTT con TLS hacia el broker de la clase y la base de datos en AWS EC2 (según la descripción del PR); el firmware reconecta solo al broker y trae pruebas unitarias. Criterio adaptado a MQTT con TLS; no hay evidencia escrita de la prueba de 10 min sin WiFi"
+  ],
+  "A08": [
+   "2026-12-04",
+   "PR #20 (mezclado el 4-dic, aprobado por dos revisores distintos del autor): `Archivos Varios/concordancia.py` y las etiquetas de dos etiquetadores (`Etiquedo/etiquetador_A.csv` y `etiquetador_B.csv`, 54 sesiones cada uno). Informe generado con ese script (`evm/datos/concordancia_informe.md`): 54 de 54 sesiones etiquetadas por ambos, acuerdo exacto 74,1 %, diferencia ≤ 1 etapa 100 %, kappa ponderado cuadrático 0,895"
+  ]
+ },
+ "horas_por_persona": {
+  "S1": {
+   "Santiago Avalo": 5.0,
+   "Daniel Gómez": 4.0,
+   "Santiago Useche": 3.0,
+   "Edward Pinto": 0.0,
+   "John Londoño": 5.0,
+   "Jorman Botero": 6.0
+  },
+  "S2": {
+   "Santiago Avalo": 6.0,
+   "Daniel Gómez": 2.0,
+   "Santiago Useche": 3.0,
+   "Edward Pinto": 0.0,
+   "John Londoño": 8.0,
+   "Jorman Botero": 7.0
+  },
+  "S3": {
+   "Santiago Avalo": 8.0,
+   "Daniel Gómez": 4.0,
+   "Santiago Useche": 2.0,
+   "Edward Pinto": 5.0,
+   "John Londoño": 6.0,
+   "Jorman Botero": 7.0
+  },
+  "S4": {
+   "Santiago Avalo": 4.0,
+   "Daniel Gómez": 8.0,
+   "Santiago Useche": 5.0,
+   "Edward Pinto": 8.0,
+   "John Londoño": 2.0,
+   "Jorman Botero": 5.0
+  },
+  "S5": {
+   "Santiago Avalo": 12.0,
+   "Daniel Gómez": 11.0,
+   "Santiago Useche": 7.0,
+   "Edward Pinto": 7.0,
+   "John Londoño": 3.0,
+   "Jorman Botero": 3.0
+  },
+  "S6P": {
+   "Santiago Avalo": 3.0,
+   "Daniel Gómez": 8.0,
+   "Santiago Useche": 1.0,
+   "Edward Pinto": 7.0,
+   "John Londoño": 10.0,
+   "Jorman Botero": 4.0
+  }
+ }
+}
