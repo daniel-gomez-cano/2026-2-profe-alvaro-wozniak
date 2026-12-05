@@ -1,0 +1,68 @@
+# Arranque recomendado:
+#   Todo (base + receptor):  docker compose --profile app up -d --build
+#   Solo la base (IDE):      docker compose up -d timescaledb
+# El servicio del receptor lleva el perfil "app" para que, al ejecutarlo desde
+# el IDE, Spring Boot solo levante la base y no haya dos receptores con el
+# mismo MQTT_CLIENTID peleando por la sesión del broker.
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg14
+    container_name: timescaledb
+    environment:
+      POSTGRES_DB: iot_data_db
+      POSTGRES_USER: iot_db_user
+      POSTGRES_PASSWORD: a1b2c3d4
+    ports:
+      - "5433:5432"
+    volumes:
+      - timescale-data:/var/lib/postgresql/data
+    # El receptor no debe arrancar hasta que Postgres acepte conexiones; sin
+    # esto, "docker compose up" lo lanzaba antes de que la base estuviera lista
+    # y el arranque de Spring fallaba con "Connection refused".
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iot_db_user -d iot_data_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+    networks:
+      - red-backend-app
+
+  receiver-iot-service:
+    # Se construye desde el Dockerfile local para que incluya la adaptacion al
+    # payload anidado del ESP (tcs/mq135); la imagen publicada no la trae.
+    # El Dockerfile compila el JAR dentro de la imagen, asi que no hace falta
+    # ejecutar "mvn package" antes.
+    build:
+      context: .
+    image: 'receiver-iot:local'
+    ports:
+      - '8080:8080'
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://timescaledb:5432/iot_data_db
+      DB_USERNAME: iot_db_user
+      DB_PASSWORD: a1b2c3d4
+      # 'update' conserva las mediciones entre reinicios (antes 'create-drop'
+      # vaciaba la base al parar el contenedor).
+      JPA_DDL: update
+      MQTT_BROKER: ssl://bananin.ddns.net:8883
+      MQTT_CLIENTID: receiver_univ
+      MQTT_USERNAME: backend_univ
+      MQTT_PASSWORD: BackendUniv2026
+      MQTT_TOPIC: univ/edificio1/+/+/+/out
+      MQTT_QOS: 0
+    profiles:
+      - app
+    restart: unless-stopped
+    networks:
+      - red-backend-app
+
+volumes:
+  timescale-data:
+
+networks:
+  red-backend-app:
+    driver: bridge

@@ -1,0 +1,220 @@
+name: IoT Firmware CI + OTA
+
+on:
+  push:
+    branches: [ main, develop ]
+    tags: [ 'v*.*.*' ]
+  pull_request:
+    branches: [ main ]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+
+  # ─── Job 1: Unit tests + cobertura ───────────────────────────────────────
+  # Quality gate obligatorio. Bloquea todo lo demás si falla.
+  unit-tests:
+    name: Unit Tests & Coverage (native)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4.2.3
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: |
+          python3 -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install platformio
+          echo "$HOME/.platformio/penv/bin" >> $GITHUB_PATH
+
+      - name: Run unit tests
+        run: pio test -e native
+
+      - name: Generate coverage report
+        run: |
+          sudo apt-get install -y lcov --quiet
+          pio test -e native-coverage
+          bash scripts/coverage.sh
+
+      - name: Upload coverage artifact
+        uses: actions/upload-artifact@v4.6.2
+        with:
+          name: coverage-report
+          path: coverage_html/
+
+  # ─── Job 2: Hardware integration tests ───────────────────────────────────
+  # Corre las pruebas en una placa de verdad, conectada a un runner propio.
+  #
+  # La variable HARDWARE_RUNNER es la que enciende este trabajo, y hay un motivo
+  # para no dejarlo siempre activo: un trabajo dirigido a un runner propio que no
+  # está conectado no falla, se queda en cola, y GitHub solo lo descarta al cabo
+  # de 24 horas. Mientras tanto el PR aparece detenido. Ni timeout-minutes ni
+  # continue-on-error evitan esa espera: el primero cuenta desde que un runner
+  # recoge el trabajo, y el segundo necesita un fallo que nunca llega.
+  #
+  # Para activarlo: Settings -> Secrets and variables -> Actions -> Variables ->
+  # New repository variable, con nombre HARDWARE_RUNNER y valor true.
+  hardware-tests:
+    name: Hardware Integration Tests (ESP32-S3)
+    runs-on: [self-hosted, ARM64]
+    needs: unit-tests
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.base_ref == 'main' &&
+      vars.HARDWARE_RUNNER == 'true'
+    continue-on-error: true  # una prueba fallida en la placa no bloquea el merge
+    timeout-minutes: 10      # tope de ejecucion, una vez el runner lo recoge
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Run hardware tests
+        run: |
+          export PATH="$HOME/.platformio/penv/bin:$PATH"
+          pio test -e esp32-s3-devkitm-1-test
+
+  # ─── Job 3: Build + OTA deploy ───────────────────────────────────────────
+  # Solo corre en main o tags. Requiere que unit-tests haya pasado.
+  # No espera hardware-tests (runner puede no estar disponible).
+  build-and-publish:
+    name: Build Firmware & OTA Deploy
+    runs-on: ubuntu-latest
+    needs: [unit-tests, hardware-tests]
+    if: |
+      always() &&
+      needs.unit-tests.result == 'success' &&
+      (needs.hardware-tests.result == 'success' || needs.hardware-tests.result == 'failure' || needs.hardware-tests.result == 'skipped') &&
+      (github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/tags/v') ||
+       (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository))
+
+    # Este trabajo tambien corre en los PR de este mismo repositorio, y no solo
+    # al integrar. Antes solo compilaba el firmware despues de integrar, de modo
+    # que una rotura de compilacion no se veia hasta que ya estaba en main: paso
+    # el 1 de diciembre de 2026, cuando la plataforma sin fijar trajo un nucleo
+    # nuevo y tres errores con el.
+    #
+    # Se exige que el PR venga de este repositorio y no de una bifurcacion
+    # porque la compilacion necesita los secrets, y GitHub no se los entrega a
+    # un PR que llega de fuera. En una bifurcacion el trabajo se omite, que es
+    # lo que corresponde: quien la haya hecho compila en su maquina.
+    #
+    # El nombre del bucket se sube a variable de entorno del trabajo porque el
+    # contexto secrets no se puede consultar en un if; env si. Con eso los dos
+    # pasos de publicacion se saltan solos mientras el bucket no exista, y quien
+    # hace el codelab del cliente MQTT ve la compilacion en verde aunque todavia
+    # no haya montado el almacenamiento del firmware.
+    env:
+      S3_BUCKET_NAME: ${{ secrets.S3_BUCKET_NAME }}
+
+    steps:
+      - uses: actions/checkout@v4.2.2
+
+      - name: Set up Python
+        uses: actions/setup-python@v5.4.0
+        with:
+          python-version: '3.11'
+
+      - name: Install PlatformIO
+        run: |
+          python3 -m venv ~/.platformio/penv
+          ~/.platformio/penv/bin/pip install platformio
+          echo "$HOME/.platformio/penv/bin" >> $GITHUB_PATH
+
+      - name: Set firmware version
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "FIRMWARE_VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_ENV
+          else
+            DATE=$(date -u +"%Y-%m-%d_%H-%M")
+            echo "FIRMWARE_VERSION=dev-${DATE}" >> $GITHUB_ENV
+          fi
+
+      # El nombre del archivo incluye la version sin carpetas intermedias:
+      # firmware_v1.2.0.bin para una version publicada y
+      # firmware_dev-2026-04-16_10-30.bin para una compilacion de paso. La regla
+      # de ciclo de vida del bucket distingue ambas por el prefijo firmware_dev-,
+      # al que le pone fecha de caducidad: sin eso, cada integracion en main deja
+      # un binario para siempre.
+      - name: Set firmware object key
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "FIRMWARE_KEY=firmware/esp32-s3/${FIRMWARE_VERSION}.bin" >> $GITHUB_ENV
+          else
+            echo "FIRMWARE_KEY=firmware/esp32-s3/dev/${FIRMWARE_VERSION}.bin" >> $GITHUB_ENV
+          fi
+
+      - name: Build firmware
+        run: platformio run
+        env:
+          COUNTRY: ${{ secrets.COUNTRY }}
+          STATE: ${{ secrets.STATE }}
+          CITY: ${{ secrets.CITY }}
+          MQTT_SERVER: ${{ secrets.MQTT_SERVER }}
+          MQTT_PORT: ${{ secrets.MQTT_PORT }}
+          MQTT_USER: ${{ secrets.MQTT_USER }}
+          MQTT_PASSWORD: ${{ secrets.MQTT_PASSWORD }}
+          WIFI_SSID: ${{ secrets.WIFI_SSID }}
+          WIFI_PASSWORD: ${{ secrets.WIFI_PASSWORD }}
+          # Sin este secret se compila con el certificado de Let's Encrypt que
+          # trae secrets.cpp, que es el del broker del curso. Hace falta solo
+          # para un broker firmado por otra autoridad.
+          ROOT_CA: ${{ secrets.ROOT_CA }}
+
+      # El bucket es privado: no hay ACL ni politica que deje leer nada desde
+      # fuera. Quien descarga lo hace con una direccion firmada, que se genera
+      # en el paso siguiente.
+      - name: Upload to S3
+        if: github.event_name == 'push' && env.S3_BUCKET_NAME != ''
+        run: |
+          aws s3 cp .pio/build/esp32dev/firmware.bin "s3://$S3_BUCKET_NAME/$FIRMWARE_KEY" \
+            --content-type application/octet-stream
+          echo "Subido a s3://$S3_BUCKET_NAME/$FIRMWARE_KEY"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+
+      # Siete dias es el tope que AWS admite al firmar con las credenciales de
+      # un usuario. Por eso existe el trabajo refrescar-el-aviso: vuelve a
+      # firmar antes de que esta direccion caduque y republica el aviso
+      # retenido, de modo que una placa que estuvo apagada dos semanas se
+      # encuentre un enlace vivo y no uno muerto.
+      - name: Firmar la dirección de descarga
+        if: github.event_name == 'push' && env.S3_BUCKET_NAME != ''
+        run: |
+          url=$(aws s3 presign "s3://$S3_BUCKET_NAME/$FIRMWARE_KEY" --expires-in 604800)
+          echo "::add-mask::$url"
+          echo "FIRMWARE_URL=$url" >> $GITHUB_ENV
+          echo "Dirección firmada, ${#url} caracteres, válida siete días"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_REGION }}
+
+      - name: Publish MQTT OTA message
+        if: github.event_name == 'push' && env.S3_BUCKET_NAME != ''
+        run: |
+          pip install 'paho-mqtt==2.2.0'
+          python3 scripts/avisar_ota.py
+        env:
+          # Debe ser identico a OTA_TOPIC de libota.h: el ESP32 escucha su
+          # propio canal "in" (univ/<edificio>/<piso>/<lab>/<usuario>/in).
+          DEVICE_TOPIC: univ/edificio1/piso1/lab1/sensor_01/in
+          MQTT_SERVER: ${{ secrets.MQTT_SERVER }}
+          MQTT_PORT: ${{ secrets.MQTT_PORT }}
+          # El aviso no se publica con la identidad del dispositivo. En este
+          # broker, el unico usuario que puede escribir en univ/edificio1/+/+/+/in
+          # es el del backend (backend_univ); sensor_01 solo puede publicar en
+          # su canal "out". Con credenciales sin permiso, o vacias, el broker
+          # cierra la conexion sin contestar y el paso se queda esperando.
+          OTA_MQTT_USER: ${{ secrets.OTA_MQTT_USER }}
+          OTA_MQTT_PASSWORD: ${{ secrets.OTA_MQTT_PASSWORD }}

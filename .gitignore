@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PlatformIO: la regla 'lib/' de Python ignoraría las librerías propias del proyecto
+!PI2/iot-mqtt-tls/lib/
+!PI2/iot-mqtt-tls/lib/**

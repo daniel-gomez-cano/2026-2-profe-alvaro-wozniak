@@ -1,0 +1,13 @@
+# Archivos que no forman parte de la compilacion dentro de la imagen.
+# Aligeran el contexto de build y evitan copiar un target/ obsoleto.
+target
+.git
+.gitignore
+.github
+.idea
+.vscode
+*.drawio
+*.md
+compose.yaml
+.env
+.env.*

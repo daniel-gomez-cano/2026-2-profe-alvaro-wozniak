@@ -1,0 +1,144 @@
+name: CI Pipeline
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      checks: write  # Permitir la creación de checks de GitHub
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'adopt'
+
+      - name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Install dependencies
+        run: mvn install -DskipTests
+
+      - name: Run Tests with Testcontainers and Generate Coverage Report
+        env:
+          TESTCONTAINERS_RYUK_DISABLED: "true" # Opcional: deshabilita Ryuk si es necesario
+          # Sin DOCKER_HOST: el runner de GitHub expone el demonio por el socket
+          # de Unix (/var/run/docker.sock) y Testcontainers lo encuentra solo.
+          # Apuntarlo a tcp://localhost:2375 hacia que no hallara ninguno y las
+          # siete pruebas que levantan contenedor fallaran en bloque.
+          # La version de la API no se fija aqui: docker-java no lee
+          # DOCKER_API_VERSION. Va en src/test/resources/docker-java.properties.
+        run: mvn test jacoco:report
+
+      - name: Upload Test and Coverage Results
+        if: always()  # Este paso se ejecuta incluso si las pruebas fallan
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            target/surefire-reports
+            target/site/jacoco/jacoco.xml
+
+      - name: Display Test Results
+        uses: dorny/test-reporter@v1
+        with:
+          name: Test Results
+          path: target/surefire-reports/*.xml
+          reporter: java-junit
+
+      - name: Upload Coverage to SonarCloud
+        # El informe de cobertura es informativo: si SonarCloud no responde o
+        # falta el plugin, no hay razon para impedir que se publique la imagen.
+        continue-on-error: true
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: mvn sonar:sonar -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }} -Dsonar.organization=${{ secrets.SONAR_ORG_KEY }} -Dsonar.host.url=https://sonarcloud.io -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
+
+  # Publica la imagen que el codelab manda descargar.
+  #
+  # Quien publica, y cuando: solo un empujon a main o una etiqueta de version.
+  # La etiqueta de la imagen es ":latest" y el disparador era
+  # "[push, pull_request]", de modo que un empujon a cualquier rama sobrescribia
+  # la imagen que los estudiantes descargan. El 1 de diciembre de 2026 una rama
+  # de trabajo se publico asi como :latest sin que nadie lo pidiera.
+  #
+  # Y el usuario de Docker Hub se sube a variable de entorno del trabajo porque
+  # el contexto secrets no se puede consultar en un if; env si. Con eso, una
+  # bifurcacion sin credenciales propias se salta la publicacion en lugar de
+  # fallar en el inicio de sesion, y quien la haya bifurcado ve su compilacion
+  # en verde.
+  build-and-publish:
+    needs: test
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/main' ||
+       startsWith(github.ref, 'refs/tags/v'))
+    env:
+      DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+      IMAGEN: alvarosalazar/receiver-iot
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'adopt'
+
+      - name: Build JAR
+        run: mvn clean package -DskipTests
+
+      - name: Log in to Docker Hub
+        if: env.DOCKER_USERNAME != ''
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      # Tres etiquetas por publicacion, y cada una resuelve un problema distinto:
+      #
+      #   sha-<siete>  identifica sin ambiguedad la version que se publico, y es
+      #                la unica que nunca se reescribe. Sirve para averiguar que
+      #                codigo esta corriendo en una maquina cualquiera.
+      #   vX.Y.Z       solo cuando se publica una etiqueta del repositorio. Es la
+      #                que un codelab puede fijar: lo que probo quien lo escribio
+      #                es lo que descarga quien lo sigue, aunque main haya
+      #                avanzado entre medias.
+      #   latest       la ultima de main. Comoda para probar, pero cambia bajo
+      #                los pies: no deberia fijarla ningun material.
+      - name: Decidir las etiquetas de la imagen
+        id: etiquetas
+        run: |
+          corto="${GITHUB_SHA::7}"
+          lista="$IMAGEN:sha-$corto"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            lista="$IMAGEN:${GITHUB_REF#refs/tags/},$lista"
+          fi
+          lista="$lista,$IMAGEN:latest"
+          echo "lista=$lista" >> "$GITHUB_OUTPUT"
+          echo "Se publicará como: $lista"
+
+      - name: Build and Push Docker Image
+        if: env.DOCKER_USERNAME != ''
+        run: |
+          IFS=',' read -ra etiquetas <<< "${{ steps.etiquetas.outputs.lista }}"
+          argumentos=()
+          for e in "${etiquetas[@]}"; do argumentos+=(-t "$e"); done
+          docker build "${argumentos[@]}" .
+          for e in "${etiquetas[@]}"; do docker push "$e"; done
