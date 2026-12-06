@@ -1,0 +1,19 @@
+{
+  "version": "borrador-1",
+  "nota": "SUPUESTO: valores de ejemplo, no son de mercado. Deben ser validados por el cliente (RF19) y cada fila debe tener su fuente.",
+  "transporte_dias": { "vender_local": 0, "enviar_lejos": 4, "procesar": 1, "descartar": 0 },
+  "etapas": {
+    "1": { "nombre": "Verde", "vida_util_dias": 8, "accion_tabla": "enviar_lejos",
+           "destinos_permitidos": ["enviar_lejos", "vender_local", "procesar"],
+           "precio_cop_kg": { "enviar_lejos": 2600, "vender_local": 2400, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" },
+    "2": { "nombre": "Pintón", "vida_util_dias": 5, "accion_tabla": "enviar_lejos",
+           "destinos_permitidos": ["enviar_lejos", "vender_local", "procesar"],
+           "precio_cop_kg": { "enviar_lejos": 2900, "vender_local": 2600, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" },
+    "3": { "nombre": "Maduro", "vida_util_dias": 3, "accion_tabla": "vender_local",
+           "destinos_permitidos": ["vender_local", "procesar"],
+           "precio_cop_kg": { "enviar_lejos": 2400, "vender_local": 2400, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" },
+    "4": { "nombre": "Muy maduro", "vida_util_dias": 1, "accion_tabla": "procesar",
+           "destinos_permitidos": ["procesar", "descartar"],
+           "precio_cop_kg": { "enviar_lejos": 0, "vender_local": 1000, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" }
+  }
+}

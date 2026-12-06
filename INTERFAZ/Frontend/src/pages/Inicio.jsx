@@ -6,6 +6,7 @@ import LotePorEtapa from '../components/LotePorEtapa.jsx'
 
 export default function Inicio({ sesiones }) {
   const s = sesiones.at(-1)
+  const destinoTxt = DESTINOS[s.destino] ?? 'Sin recomendación'
 
   return (
     <>
@@ -17,7 +18,7 @@ export default function Inicio({ sesiones }) {
         <div>
           <p className="eyebrow">Último registro · {s.bananoId} · {fechaCorta(s.fecha)}</p>
           <h1>Etapa {s.etapa}<span> de 4</span></h1>
-          <p className="grande">{ETAPAS[s.etapa]} · {DESTINOS[s.destino]}</p>
+          <p className="grande">{ETAPAS[s.etapa]} · {destinoTxt}</p>
           <div className="canales">
             {[['R', s.r], ['G', s.g], ['B', s.b], ['Clear', s.clear]].map(([n, v]) => (
               <div key={n}><small>{n}</small><strong><Contador valor={v} /></strong></div>
@@ -49,7 +50,7 @@ export default function Inicio({ sesiones }) {
           </Reveal>
           <Reveal className="card" retraso={360}>
             <p className="eyebrow">Valor estimado</p>
-            <p className="cifra"><Contador valor={s.valorCopKg} prefijo="$" /></p>
+            <p className="cifra">{s.valorCopKg == null ? '—' : <Contador valor={s.valorCopKg} prefijo="$" />}</p>
             <p className="muted">COP por kg</p>
           </Reveal>
         </div>
@@ -57,11 +58,14 @@ export default function Inicio({ sesiones }) {
         <Reveal className="card destino">
           <div>
             <p className="eyebrow">Destino recomendado</p>
-            <p className="cifra">{DESTINOS[s.destino]}</p>
-            <span className="chip">{s.corregidaPorReglas ? '⚠ Corregida por reglas' : '✓ Validado por reglas'}</span>
-            <span className="chip">Confianza <Contador valor={s.confianza * 100} sufijo=" %" /></span>
+            <p className="cifra">{destinoTxt}</p>
+            <span className="chip">
+              {s.destino == null ? '⚠ Sin decisión' : s.corregidaPorReglas ? '⚠ Corregida por reglas'
+                : s.origenDecision === 'tabla' ? 'Según la tabla de contexto' : '✓ Validado por reglas'}
+            </span>
+            {s.confianza != null && <span className="chip">Confianza <Contador valor={s.confianza * 100} sufijo=" %" /></span>}
           </div>
-             <p className="justificacion"><Escribir texto={s.justificacion} /></p>
+          <p className="justificacion"><Escribir texto={s.justificacion ?? s.errorDecision ?? 'No hay recomendación para esta sesión.'} /></p>
         </Reveal>
 
         <LotePorEtapa />   {/* nuevo */}

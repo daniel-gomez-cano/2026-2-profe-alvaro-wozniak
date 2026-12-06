@@ -61,7 +61,7 @@ export default function Historial({ sesiones }) {
                   <td><i className="punto-color" style={{ background: s.color }} />{s.r} · {s.g} · {s.b}</td>
                   <td>{s.covIndice.toFixed(2)}×</td>
                   <td><span className="chip">E{s.etapa}</span></td>
-                  <td>{DESTINOS[s.destino]}</td>
+                  <td>{DESTINOS[s.destino] ?? '—'}</td>
                 </tr>
               ))}
             </tbody>

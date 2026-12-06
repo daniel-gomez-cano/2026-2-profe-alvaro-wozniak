@@ -1,0 +1,9 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+psycopg[binary,pool]>=3.2
+pydantic>=2.7
+anthropic>=0.40
+python-dotenv>=1.0
+# Solo si cargas un modelo entrenado (MODELO_PATH):
+# scikit-learn
+# joblib
