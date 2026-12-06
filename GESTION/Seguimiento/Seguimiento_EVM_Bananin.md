@@ -1,16 +1,37 @@
 # Bananin — Seguimiento semanal con EVM (valor ganado)
 
-> **Corte de este reporte: 4-dic-2026 (semana 6 de 8).** Seguimiento semana a semana desde el inicio de la ejecución (26-oct-2026). Proyecto IoT de clasificación de maduración de banano (ESP32-S3 + TCS34725 + MQ-135) · Gestión de Proyectos de Software · Univalle · Equipo: Daniel Gómez Cano (gerente), Santiago Avalo Monsalve, Edward Pinto Granados, Santiago Useche Tascón, John Sebastián Londoño y Jorman Botero.
+> **Corte de este reporte: 5-dic-2026, con la línea base v2 (CR-02) desde hoy.** Los cortes del 1-nov al 4-dic se conservan tal como se calcularon con la línea base v1. Seguimiento semana a semana desde el inicio de la ejecución (26-oct-2026). Proyecto IoT de clasificación de maduración de banano (ESP32-S3 + TCS34725 + MQ-135) · Gestión de Proyectos de Software · Univalle · Equipo: Daniel Gómez Cano (gerente), Santiago Avalo Monsalve, Edward Pinto Granados, Santiago Useche Tascón, John Sebastián Londoño y Jorman Botero.
 
 | Dato | Valor |
 |---|---|
 | Unidad de medida | **Horas-persona (h)** para PV, EV, AC y BAC |
-| **BAC** | **215 h** (26-oct → 16-dic-2026) |
+| **BAC** | **215 h** con la línea base v1 (cortes S1 a S6, hasta el 4-dic) · **249 h** con la línea base v2 (desde el 5-dic, CR-02, §9) |
 | Regla de avance | **0/100**: una actividad aporta EV solo cuando está terminada **y aceptada** |
-| Cortes reportados | S1 (1-nov) · S2 (8-nov) · S3 (15-nov) · S4 (22-nov) · S5 (29-nov) · S6 parcial (2-dic) · S6 al 4-dic |
+| Cortes reportados | S1 (1-nov) · S2 (8-nov) · S3 (15-nov) · S4 (22-nov) · S5 (29-nov) · S6 parcial (2-dic) · S6 al 4-dic · **S6c al 5-dic con la v2** · proyección al 9-dic (cierre del sprint, §9.5) |
 | Cálculo reproducible | `GESTION/Seguimiento/evm/calcular_evm.py` con los datos de `GESTION/Seguimiento/evm/datos/` |
 
-## Resumen del estado
+## Actualización 5-dic: replanificación con la línea base v2 (CR-02)
+
+El 5-dic el equipo actualizó el cronograma (`GESTION/Documentos/Cronograma y Planificacion/Cronograma.md`, versión 2.0) con un cambio de alcance formal, **CR-02**. Este cambio:
+- incorpora el CR-01, que reconoce el dataset de 54 bananos;
+- agrega 34 h de trabajo que el producto necesita y que no estaba en la línea base v1: despliegue en la nube (A19), backend (A20) y despliegue de la API (A21);
+- reprograma el trabajo restante al último sprint (6–9 dic) y a la semana de cierre (10–16 dic).
+
+El BAC pasa de 215 h a **249 h**. **Los cortes anteriores no se recalculan:** del 1-nov al 4-dic se reportan con la v1 y desde el 5-dic con la v2 (§9).
+
+| Indicador (línea base v2) | Al 5-dic, al aprobarse CR-02 | Semáforo | Proyección al 9-dic si el sprint se completa | Semáforo |
+|---|---:|:--:|---:|:--:|
+| PV | 141,0 h | — | 225,6 h | — |
+| EV | 131,0 h (141,0 h cuando A19 llegue a `main`) | — | 221,0 h | — |
+| AC | ≥ 189,0 h† | — | sin registrar aún | — |
+| SPI = EV / PV | **0,93** (1,00 con A19) | 🟡 (🟢) | **0,98** | 🟢 |
+| CPI = EV / AC | **≤ 0,69**† | 🔴 | ≥ 0,95 solo si las horas del 3 al 9-dic suman ≤ 43,6 h | según horas |
+
+† Faltan por registrar las horas del 3 al 5-dic (KAN-60).
+
+**Lectura:** con la línea base v2 el cronograma queda casi al día (SPI 0,93 en ámbar). El costo sigue en rojo porque las horas ya gastadas no se recuperan: el CPI acumulado no llega a verde esta semana salvo que las horas del 3 al 9-dic sumen como máximo 43,6 h, algo poco probable con 6 integrantes. Por eso, además del acumulado, se reporta el **CPI de la semana**: si el sprint se completa, las 80 h de valor de la semana dan un CPI semanal ≥ 0,95 mientras el equipo gaste ≤ 84 h entre el 6 y el 9-dic.
+
+## Resumen del estado al 4-dic (línea base v1)
 
 | Indicador | Valor al 4-dic | Semáforo |
 |---|---:|:--:|
@@ -415,9 +436,10 @@ La línea base **no se modifica porque el proyecto se atrasó**; solo cambia con
 | Versión | Fecha | Cambio | Motivo | Aprobó | Estado |
 |---|---|---|---|---|---|
 | v1.0 | al mezclar este documento | Línea base por actividades A01–A18 sobre el cronograma y presupuesto del PR #5 (9-nov); A07 dividida en 13 + 9 + 4 h (el total no cambia) | Que 0/100 no genere un SPI artificialmente bajo | Equipo (revisión del PR de este documento) | Vigente |
-| CR-01 | 2-dic-2026 | Recorte de alcance y reconocimiento del dataset transversal (acciones CA-2 y CA-6) | Atraso acumulado y capacidad insuficiente para el plan original | **Pendiente: patrocinador (docente)** | Propuesto, no aplicado |
+| CR-01 | 2-dic-2026 | Reconocimiento del dataset transversal (A07 = captura de 54 bananos con doble etiquetado) | El seguimiento diario de 25 bananos no se hizo; los datos se recolectaron con otro diseño | Se incorpora en CR-02 | Absorbido por CR-02 |
+| **v2.0 (CR-02)** | 5-dic-2026 | Incluye CR-01. Agrega A19 (+10 h), A20 (+16 h) y A21 (+8 h), reprograma A04, A05, A11, A12 y A15 y redefine A03, A04, A05 y A12. BAC 215 → 249 h. No se elimina ninguna actividad. Detalle en `Cronograma.md` v2.0 y en §9 | El cronograma v1 no reflejaba el trabajo real (nube y backend) y sus fechas ya no eran alcanzables | Edward Pinto (patrocinador según la RACI) y Daniel Gómez (gerente), al aprobar el PR; se informa al docente | **Vigente desde la fusión del PR** |
 
-Hasta que CR-01 se apruebe, todos los cálculos de este documento usan la línea base v1.0 sin cambios.
+Los cortes S1 a S6 (hasta el 4-dic) se calcularon con la v1.0 y no se modifican. Desde el 5-dic se usa la v2.0 (§9). La línea base no se cambió para mejorar el semáforo: cambió porque el alcance real cambió. Por eso los cortes anteriores conservan su rojo.
 
 ---
 
@@ -436,6 +458,7 @@ Cierre del seguimiento a la fecha de entrega (4-dic-2026). Se actualiza con el c
 | S5 (29-nov) | 142,3 | 18,0 | 156,0 | 0,13 | 0,12 | 🔴 | 🔴 | EV plana mientras PV sigue subiendo: el SPI cae. |
 | S6 parcial (2-dic) | 150,0 | 22,0 | 189,0 | 0,15 | 0,12 | 🔴 | 🔴 | Sube A06; el AC ya consume casi todo el BAC sin cubrir ML, LLM ni dashboard. |
 | S6 cierre 4-dic (4-dic) | 160,3 | 105,0 | ≥ 189,0† | 0,65 | ≤ 0,56† | 🔴 | 🔴 | Salto de EV (+83 h) con el envío por MQTT (A03), el informe de concordancia (A08), el modelo (A09–A10) y la interfaz (A13–A14): SPI y CPI mejoran, siguen en rojo; el CPI es una cota superior hasta registrar las horas del 3 y 4-dic. |
+| S6c 5-dic, **línea base v2** | 141,0 | 131,0 | ≥ 189,0† | 0,93 | ≤ 0,69† | 🟡 | 🔴 | Replanificación CR-02 (§9). El SPI pasa a ámbar porque el plan ahora refleja el trabajo real y el dataset (A07) se acepta con el cambio de alcance. El costo sigue en rojo. |
 
 † El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas.
 
@@ -499,3 +522,107 @@ El script recalcula PV (por día calendario), EV (por fecha de aceptación), AC 
 - **Reparto de horas dentro de cada entregable:** los totales por entregable son los del cronograma; el reparto por actividad (A01–A18) es una decisión de este seguimiento.
 - **Fuentes:** `Cronograma.md`, `Presupuesto.md`, `EDT_Bananin_criterios_RACI.md`, `Requisitos.md`, `Calidad.md`, `Riesgos_proyecto_Bananin.md`, historial de Pull Requests y commits del repositorio, y las horas reportadas por el equipo en la tarea KAN-31 de Jira.
 
+---
+
+## 9. Línea base v2 (CR-02, 5-dic) y proyección al cierre del sprint
+
+### 9.1 Por qué se replanifica
+El cronograma v1 se escribió el 9-nov y no incluía tres trabajos que el producto necesita y que el equipo hizo o tiene que hacer:
+- llevar el receptor y la base de datos a la nube (A19, ya funcionando el 5-dic);
+- construir el backend que conecta la base con la interfaz (A20);
+- desplegarlo y probar de punta a punta (A21).
+
+Además, el dataset se recolectó con otro diseño (CR-01) y las fechas de A04, A05, A11, A12 y A15 ya habían pasado. El CR-02 registra ese cambio de alcance y replanifica solo el trabajo restante. Las 9 actividades ya aceptadas quedan en la línea base con sus mismas horas.
+
+### 9.2 Línea base v2 por actividad
+| ID | Actividad | Inicio | Fin | Horas | Estado al 5-dic |
+|---|---|---|---|---:|---|
+| A01, A02, A03, A06, A08, A09, A10, A13, A14 | Aceptadas con la v1 (ver §2) | — | ≤ 4-dic | 105 | Aceptadas |
+| A07 | Captura de 54 bananos y consolidación del dataset (CR-01) | 19-nov | 4-dic | 26 | Se acepta al aprobarse CR-02 |
+| A19 | Despliegue en AWS del receptor y TimescaleDB (nueva) | 4-dic | 5-dic | 10 | Funciona; se acepta cuando su evidencia llegue a `main` (KAN-45) |
+| A04 | Prueba de transmisión continua de 7 días en la nube | 6-dic | 12-dic | 8 | Por hacer |
+| A05 | Confirmación del bodeguero de la guía de etiquetado | 6-dic | 9-dic | 6 | Por hacer |
+| A11 | Tabla de contexto, compradores, reglas y decisión con LLM | 6-dic | 8-dic | 20 | Por hacer |
+| A12 | Clasificador exportado, paridad en vivo y opciones de venta | 6-dic | 9-dic | 10 | Por hacer |
+| A20 | Backend `bananin-api` y botón «Medir banano» (nueva) | 6-dic | 8-dic | 16 | Por hacer |
+| A15 | Chat con datos almacenados (LLM) | 8-dic | 9-dic | 20 | Por hacer |
+| A21 | Despliegue de la API y prueba de punta a punta (nueva) | 8-dic | 9-dic | 8 | Por hacer |
+| A16 | Pruebas de integración y aceptación | 10-dic | 12-dic | 8 | Por hacer |
+| A17 | README, configuración, evidencias y guion de la demo | 10-dic | 15-dic | 9 | Por hacer |
+| A18 | Demostración de punta a punta y entrega (H5) | 16-dic | 16-dic | 3 | Por hacer |
+| | **BAC v2** | | | **249** | |
+
+Por entregable (v1 → v2): E1 40 → 50 · E2 40 → 40 · E3 40 → 40 · E4 30 → 46 · E5 25 → 25 · E6 20 → 20 · E7 20 → 28. El detalle con responsables y criterios está en `Cronograma.md` v2.0 y en `evm/datos/linea_base_v2.csv`.
+
+### 9.3 PV acumulado con la v2 (h)
+El PV se reparte en proporción a los días entre el inicio y el fin de cada actividad, igual que en la v1.
+
+| 5-dic | 6-dic | 7-dic | 8-dic | **9-dic** | 10-dic | 11-dic | 12-dic | 13-dic | 14-dic | 15-dic | 16-dic |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 141,0 | 158,1 | 175,3 | 206,4 | **225,6** | 230,9 | 236,2 | 241,5 | 243,0 | 244,5 | 246,0 | 249,0 |
+
+### 9.4 Corte S6c (5-dic) con la línea base v2
+El estado oficial del corte es el que rige al fusionarse el PR que aprueba el CR-02 (A07 aceptada). A19 suma 10 h más cuando su evidencia llegue a `main`.
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | suma de la línea base v2 | — | 249 h | — |
+| PV | Σ % planeado × horas | 105 + 26 + 10 | 141,0 h | — |
+| EV | Σ horas de actividades aceptadas | 105 + 26 (A07) | 131,0 h | — |
+| AC | horas reales registradas | KAN-31 hasta el 2-dic | ≥ 189,0 h† | — |
+| SV | EV − PV | 131 − 141 | −10,0 h | 🟡 |
+| CV | EV − AC | 131 − 189 | ≤ −58,0 h† | 🔴 |
+| SPI | EV / PV | 131 / 141 | **0,93** | 🟡 |
+| CPI | EV / AC | 131 / 189 | **≤ 0,69**† | 🔴 |
+| EAC₁ | BAC / CPI | 249 / 0,693 | ≥ 359 h† | — |
+| EAC₂ | AC + (BAC − EV) | 189 + (249 − 131) | ≥ 307 h† | — |
+| ETC | EAC₁ − AC | 359 − 189 | ≥ 170 h† | — |
+| VAC | BAC − EAC₁ | 249 − 359 | ≤ −110 h† | 🔴 |
+| TCPI | (BAC − EV) / (BAC − AC) | (249 − 131) / (249 − 189) | ≥ 1,97† | 🔴 |
+
+Con A19 en `main`: EV 141 h, SPI **1,00** 🟢, CPI ≤ 0,75† 🔴, TCPI ≥ 1,80† 🔴.
+Si el CR-02 no se aprobara, el EV sería 105 h y el SPI 0,74 🔴.
+
+† AC sin las horas del 3 al 5-dic (KAN-60). Con esas horas el CPI baja y el EAC y el TCPI suben.
+
+**Causa y acción:** el SPI está en ámbar porque A19 tiene el despliegue funcionando, pero su evidencia aún no está en `main`. El CPI está en rojo porque se gastaron 189 h o más antes de que el valor llegara a `main`; es costo hundido y no se recupera esta semana. Las acciones del sprint están en §9.6.
+
+### 9.5 Proyección al 9-dic (cierre del sprint)
+**Esto es una proyección para planear, no un resultado.** El corte real del 9-dic se calcula con las aceptaciones y las horas que se registren.
+
+| Escenario | Actividades aceptadas del 6 al 9-dic | EV al 9-dic | SPI = EV / 225,6 | Semáforo |
+|---|---|---:|---:|:--:|
+| Sprint completo | A05, A11, A12, A20, A15, A21 (+80 h) | 221 h | 0,98 | 🟢 |
+| Sin chat ni despliegue | A05, A11, A12, A20 (+52 h) | 193 h | 0,86 | 🟡 |
+| Solo decisión y clasificador | A11, A12 (+30 h) | 171 h | 0,76 | 🔴 |
+
+Los tres escenarios suponen A07 y A19 ya aceptadas (141 h). A04 (7 días) termina el 12-dic y no aporta EV al 9-dic.
+
+**CPI al 9-dic (sprint completo, EV 221 h):** depende de las horas reales.
+- Verde (≥ 0,95) si el AC total ≤ 232,6 h, es decir, ≤ 43,6 h entre el 3 y el 9-dic para todo el equipo.
+- Ámbar (≥ 0,85) si el AC ≤ 260 h, es decir, ≤ 71 h en ese periodo.
+- Por encima de eso sigue en rojo. Lo más probable es que el CPI acumulado quede en ámbar o en rojo, aunque mejorando.
+
+**CPI de la semana (6–9 dic)** = EV ganado en la semana ÷ horas de la semana = 80 h ÷ horas reales. Queda en verde si el equipo gasta ≤ 84 h en el sprint. Es el indicador que muestra si el ritmo actual ya es eficiente, sin el arrastre de las semanas anteriores.
+
+### 9.6 Acciones correctivas del sprint (SPI o CPI < 0,90)
+| # | Acción | Responsable | Cuándo | Qué indicador mueve |
+|---|---|---|---|---|
+| CA-7 | Subir hoy la evidencia de la nube a `main` (KAN-45) para aceptar A19 | Santiago Avalo | 6-dic | SPI 0,93 → 1,00 |
+| CA-8 | Registro diario de horas por persona (KAN-60) para conocer el AC real cada día | Jorman Botero | diario hasta el 9-dic | Hace real el CPI |
+| CA-9 | PR pequeños cada día, revisados en menos de 24 h por alguien distinto del autor | Todos | 6–9 dic | EV sin represamiento |
+| CA-10 | Congelar el alcance: nada que no esté entre A04 y A21 entra en el sprint | Daniel Gómez | 6–9 dic | Evita más sobrecosto |
+| CA-11 | Plan B de la demo: el LLM puede apagarse (`LLM_DESHABILITADO=1`) y la API puede correr por túnel SSH, para que A21 no dependa de la cuota ni del HTTPS | Daniel Gómez / Santiago Avalo | 9-dic | Protege A15 y A21 |
+
+### 9.7 Curva S con la línea base v1 y v2
+![Curva S v1 y v2](evm/curva_S_Bananin_v2.png)
+
+**Interpretación:**
+- **PV:** la línea gris punteada es la v1, que ya no es alcanzable. La azul es la v2 desde el 5-dic; sube rápido entre el 6 y el 9-dic porque ahí se concentra la integración, y termina en 249 h.
+- **EV:** estuvo plano casi todo noviembre, saltó el 4-dic con los PR #16 a #20 y queda junto al PV v2 el 5-dic. Los puntos huecos son lo que depende de aprobaciones y del trabajo del sprint.
+- **AC:** la línea roja va por encima del EV desde la primera semana. Esa distancia es el sobrecosto acumulado, y no se cierra con la replanificación.
+
+### 9.8 Datos de esta sección
+- `evm/evm_v2.py` calcula todo lo de esta sección y genera `evm/resultados_v2.json` y la curva.
+- `evm/datos/linea_base_v2.csv` tiene la línea base v2 por actividad.
+- Para el corte real del 9-dic hacen falta: las horas del 3 al 9-dic por persona (KAN-60) y la fecha de fusión de cada PR que acepte una actividad.
