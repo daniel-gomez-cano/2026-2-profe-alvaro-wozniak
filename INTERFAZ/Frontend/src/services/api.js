@@ -2,8 +2,9 @@
 // Sin VITE_API_URL se usan datos de demostración.
 import { BANANOS, SESIONES, DESTINOS } from '../data/mock.js'
 
-const BASE = import.meta.env?.VITE_API_URL || ''
-export const esDemo = !BASE
+// Datos de demostracion solo si VITE_DEMO=true. En produccion la API esta en el mismo origen (BASE vacio).
+const BASE = import.meta.env?.VITE_API_URL ?? ''
+export const esDemo = import.meta.env?.VITE_DEMO === 'true'
 
 async function http(ruta, opciones) {
   const res = await fetch(BASE + ruta, { headers: { 'Content-Type': 'application/json' }, ...opciones })

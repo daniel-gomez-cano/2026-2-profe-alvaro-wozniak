@@ -1,0 +1,19 @@
+# SITIO viene del .env (por ejemplo 3-90-12-34.sslip.io). Caddy obtiene y renueva el certificado HTTPS solo.
+{$SITIO} {
+	encode gzip
+
+	# Usuario y contrasena para entrar. Reemplaza el hash (ver LEEME.md, paso 4).
+	basic_auth {
+		bananin PEGA_AQUI_EL_HASH
+	}
+
+	handle /api/* {
+		reverse_proxy bananin-api:8000
+	}
+
+	handle {
+		root * /srv
+		try_files {path} /index.html
+		file_server
+	}
+}

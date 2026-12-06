@@ -1,0 +1,45 @@
+# Se usa junto al compose.yaml existente:
+#   docker compose -f compose.yaml -f compose.web.yaml up -d --build
+services:
+  bananin-api:
+    build: ./backend
+    container_name: bananin-api
+    env_file: ./backend/.env
+    volumes:
+      - api-estado:/app/estado
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    networks:
+      - red-backend-app
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  caddy:
+    image: caddy:2
+    container_name: caddy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITIO: ${SITIO:?define SITIO en el .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./web/dist:/srv:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - bananin-api
+    networks:
+      - red-backend-app
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  api-estado:
+  caddy-data:
+  caddy-config:
