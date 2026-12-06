@@ -1,0 +1,22 @@
+id,actividad,inicio,fin,horas,responsable,estado_al_5dic
+A01,Revisar el alcance y decidir sobre el MQ-135,2026-10-26,2026-10-27,4,Daniel,aceptada
+A02,"Verificar compras, conexiones, calibración y firmware",2026-10-26,2026-10-29,14,Santiago Avalo,aceptada
+A03,Envío de lecturas por MQTT/TLS al broker (criterio adaptado),2026-10-28,2026-12-04,14,Edward / Santiago Avalo,aceptada
+A06,Adquirir los bananos e iniciar el seguimiento,2026-10-26,2026-10-30,4,Edward,aceptada
+A07,Captura de 54 bananos y consolidación del dataset (CR-01),2026-11-19,2026-12-04,26,Edward / John,CR-02
+A08,Acuerdo entre etiquetadores y kappa ponderado,2026-11-16,2026-12-04,4,Edward,aceptada
+A09,"Limpieza, variables y particiones por banano",2026-11-19,2026-12-04,14,John / Santiago Avalo,aceptada
+A10,Entrenar y comparar modelos de clasificación,2026-11-23,2026-12-04,26,John,aceptada
+A13,Interfaz: Inicio con el último dato,2026-12-03,2026-12-04,12,Santiago Useche,aceptada
+A14,"Interfaz: Historial, filtros y descarga CSV",2026-12-03,2026-12-04,13,Santiago Useche,aceptada
+A19,"Despliegue en AWS del receptor y TimescaleDB (nueva, CR-02)",2026-12-04,2026-12-05,10,Santiago Avalo,pendiente evidencia en main
+A04,Prueba de transmisión continua de 7 días en la nube,2026-12-06,2026-12-12,8,Santiago Avalo,pendiente
+A05,Confirmación del bodeguero de la guía de etiquetado,2026-12-06,2026-12-09,6,Edward,pendiente
+A11,"Tabla de contexto, compradores, reglas y decisión con LLM",2026-12-06,2026-12-08,20,Daniel,pendiente
+A12,"Clasificador exportado, paridad en vivo y opciones de venta en Inicio",2026-12-06,2026-12-09,10,John / Santiago Useche,pendiente
+A20,"Backend bananin-api y botón «Medir banano» (nueva, CR-02)",2026-12-06,2026-12-08,16,Santiago Useche / Daniel,pendiente
+A15,Chat con datos almacenados (LLM),2026-12-08,2026-12-09,20,Daniel,pendiente
+A21,"Despliegue de bananin-api y prueba de punta a punta (nueva, CR-02)",2026-12-08,2026-12-09,8,Daniel / Santiago Avalo,pendiente
+A16,Pruebas de integración y aceptación,2026-12-10,2026-12-12,8,Santiago Useche / todos,pendiente
+A17,"README, configuración, evidencias y guion de la demo",2026-12-10,2026-12-15,9,Santiago Useche / Daniel,pendiente
+A18,Demostración de punta a punta y entrega (H5),2026-12-16,2026-12-16,3,Todos,pendiente

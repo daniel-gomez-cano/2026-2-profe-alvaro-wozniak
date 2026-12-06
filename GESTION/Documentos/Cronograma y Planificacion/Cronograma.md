@@ -1,74 +1,78 @@
-# Plan de cronograma y presupuesto del proyecto Bananin
-## Cronograma detallado
+# Plan de cronograma del proyecto Bananin
 
-### Fases del proyecto
+**Versión 2.0 (línea base v2), 5-dic-2026.** Reemplaza la versión 1.0 del 9-nov (PR #5) mediante el cambio de alcance **CR-02**, explicado al final.
+La versión 1.0 queda en el historial de Git y el seguimiento EVM la conserva para los cortes del 1-nov al 4-dic.
 
-| Fase | Periodo propuesto | Actividades principales | Resultado esperado |
+## Fases
+
+| Fase | Periodo | Qué se hizo o se hará | Estado al 5-dic |
 |---|---|---|---|
-| **1. Regularización del alcance y hardware** | 26 de octubre – 1 de noviembre | Resolver la discrepancia del MQ-135, revisar el montaje, completar la calibración, validar la transmisión y ejecutar una prueba continua de siete días. | Nodo funcional y transmisión verificable. |
-| **2. Recolección y etiquetado** | 26 de octubre – 18 de noviembre | Seguir los 25 bananos, registrar sesiones, limpiar datos, documentar el protocolo visual y realizar el doble etiquetado independiente. | Dataset limpio, trazable y etiquetado por dos personas. |
-| **3. Clasificación y decisión** | 19 de noviembre – 2 de diciembre | Preprocesar datos, entrenar y comparar modelos, calcular métricas, construir la tabla de contexto y validar el LLM y las reglas. | Clasificador evaluado y módulo de recomendación comprobado. |
-| **4. Integración de interfaces** | 3 – 9 de diciembre | Integrar dashboard, actualización de lecturas, historial, filtros, descarga y chatbot. | Módulos conectados al backend y a datos reales. |
-| **5. Pruebas, documentación y entrega** | 10 – 16 de diciembre | Ejecutar pruebas de aceptación, corregir fallos, finalizar el README y preparar la demostración de punta a punta. | Entrega evaluable y reproducible. |
+| 1. Alcance y hardware | 26-oct a 18-nov | Decisión sobre el MQ-135; compra, montaje, calibración y firmware de captura | Terminada |
+| 2. Captura y etiquetado | 19-nov a 4-dic | Captura de 54 bananos (sesiones del 19 al 29-nov), doble etiquetado y concordancia | Terminada; falta la confirmación del bodeguero sobre la guía (A05) |
+| 3. Clasificación | 19-nov a 4-dic | Limpieza, variables, validación por banano y comparación de 7 modelos | Terminada |
+| 4. Nube | 28-oct a 5-dic | Firmware MQTT/TLS con OTA, broker `bananin.ddns.net`, receptor y TimescaleDB en AWS | Terminada; falta documentarla en el repo (A19) y la prueba de 7 días (A04) |
+| 5. Interfaz | 3 a 4-dic | Interfaz React: Inicio, Historial y Chat, con datos de demostración | Terminada |
+| 6. Último sprint de integración | **6 a 9-dic** | Backend `bananin-api`, LLM de decisión, chat, despliegue y prueba de punta a punta | Por hacer |
+| 7. Pruebas, documentación y demo | 10 a 16-dic | Pruebas de aceptación, README, ensayo y demo (H5) | Por hacer |
 
-### Cronograma operativo por actividad
+## Cronograma por actividad (línea base v2)
 
-| ID | Actividad | Inicio | Fin | Dependencia / resultado esperado |
-|---|---|---|---|---|
-| A01 | Revisar el alcance y decidir formalmente sobre el MQ-135. | 26 oct. | 27 oct. | Acuerdo del patrocinador y del equipo. |
-| A02 | Verificar compras, conexiones, calibración y firmware. | 26 oct. | 29 oct. | Nodo listo para pruebas. |
-| A03 | Validar el envío al backend, el registro de sesiones y el manejo de desconexiones. | 28 oct. | 1 nov. | Lecturas completas y sin duplicados. |
-| A04 | Ejecutar una prueba de transmisión continua durante siete días. | 26 oct. | 1 nov. | Objetivo propuesto: al menos 95 % de lecturas recibidas. |
-| A05 | Preparar el protocolo y la guía visual de etiquetado E1–E4. | 26 oct. | 29 oct. | Guía revisada antes del etiquetado. |
-| A06 | Adquirir o disponer de los 25 bananos e iniciar el seguimiento. | 26 oct. | 30 oct. | Identificadores únicos y registros iniciales. |
-| A07 | Continuar las sesiones, revisar los datos y completar el seguimiento. | 30 oct. | 18 nov. | Dataset de 25 bananos con doble etiqueta. |
-| A08 | Calcular el acuerdo entre etiquetadores y el kappa ponderado. | 16 nov. | 18 nov. | Informe de concordancia. |
-| A09 | Limpiar datos, construir variables y preparar particiones por banano. | 19 nov. | 22 nov. | Datos preparados sin fuga entre entrenamiento y validación. |
-| A10 | Entrenar y comparar dos modelos candidatos. | 23 nov. | 27 nov. | Matrices de confusión y métricas. |
-| A11 | Construir y validar la tabla de contexto, el LLM y las reglas. | 19 nov. | 30 nov. | Destinos, precios de referencia y reglas documentados. |
-| A12 | Integrar la evaluación del clasificador y la decisión comercial. | 28 nov. | 2 dic. | Hito H4. |
-| A13 | Construir el dashboard y la vista del último dato. | 3 dic. | 6 dic. | Datos y recomendación visibles. |
-| A14 | Implementar historial, filtros y descarga PDF/CSV. | 3 dic. | 8 dic. | Paquetes EDT de historial implementados. |
-| A15 | Integrar el chatbot y las consultas sobre datos almacenados. | 5 dic. | 9 dic. | Respuestas basadas en datos existentes. |
-| A16 | Ejecutar pruebas de integración y aceptación. | 10 dic. | 12 dic. | Criterios de la EDT verificados. |
-| A17 | Finalizar README, configuración, evidencias y demostración. | 10 dic. | 15 dic. | Instalación reproducible y documentación completa. |
-| A18 | Realizar la demostración de punta a punta y la entrega. | 16 dic. | 16 dic. | Hito H5. |
+| ID | Actividad | Inicio | Fin | Horas | Responsable | Criterio de aceptación | Estado al 5-dic |
+|---|---|---|---|---:|---|---|---|
+| A01 | Revisar el alcance y decidir sobre el MQ-135 | 26-oct | 27-oct | 4 | Daniel | Decisión registrada en el repo | Aceptada (9-nov) |
+| A02 | Verificar compras, conexiones, calibración y firmware | 26-oct | 29-oct | 14 | Santiago Avalo | Nodo midiendo ambos sensores | Aceptada (18-nov) |
+| A03 | Envío de lecturas por MQTT/TLS al broker | 28-oct | 4-dic | 14 | Edward / Santiago Avalo | Lecturas publicadas con TLS (criterio adaptado) | Aceptada (4-dic) |
+| A04 | Prueba de transmisión continua de 7 días en la nube | 6-dic | 12-dic | 8 | Santiago Avalo | ≥ 95 % de tomas recibidas en TimescaleDB (RNF01) | Por hacer |
+| A05 | Confirmación del bodeguero de la guía de etiquetado E1–E4 | 6-dic | 9-dic | 6 | Edward | Confirmación escrita y guía v1.0 en `main` (RNF16) | Guía en borrador |
+| A06 | Adquirir los bananos e iniciar el seguimiento | 26-oct | 30-oct | 4 | Edward | Bananos con ID único | Aceptada (2-dic) |
+| A07 | Captura de 54 bananos y consolidación del dataset (**CR-01**) | 19-nov | 4-dic | 26 | Edward / John | Dataset de 54 bananos en `main`, con doble etiqueta | Terminada; se acepta con CR-02 |
+| A08 | Acuerdo entre etiquetadores y kappa ponderado | 16-nov | 4-dic | 4 | Edward | Informe de concordancia | Aceptada (4-dic) |
+| A09 | Limpieza, variables y particiones por banano | 19-nov | 4-dic | 14 | John / Santiago Avalo | Sin fuga entre entrenamiento y validación | Aceptada (4-dic) |
+| A10 | Entrenar y comparar modelos de clasificación | 23-nov | 4-dic | 26 | John | Matrices de confusión y métricas por banano | Aceptada (4-dic) |
+| A11 | Tabla de contexto, compradores, reglas y decisión con LLM | 6-dic | 8-dic | 20 | Daniel | RF15–RF19; misma acción en ≥ 18/20; ≥ 10/12 escenarios | Por hacer |
+| A12 | Clasificador exportado, paridad en vivo y opciones de venta en Inicio | 6-dic | 9-dic | 10 | John / Santiago Useche | `predecir()` en el repo; 3 bananos reales a ±1 etapa | Por hacer |
+| A13 | Interfaz: Inicio con el último dato | 3-dic | 4-dic | 12 | Santiago Useche | RF20, RF21 | Aceptada (4-dic) |
+| A14 | Interfaz: Historial, filtros y descarga CSV | 3-dic | 4-dic | 13 | Santiago Useche | RF24–RF27 (CSV) | Aceptada (4-dic) |
+| A15 | Chat con datos almacenados (LLM) | 8-dic | 9-dic | 20 | Daniel | RF28–RF29, 10 preguntas de prueba | Interfaz lista; falta el LLM |
+| A16 | Pruebas de integración y aceptación | 10-dic | 12-dic | 8 | Santiago Useche / todos | Criterios de la EDT verificados | Por hacer |
+| A17 | README, configuración, evidencias y guion de la demo | 10-dic | 15-dic | 9 | Santiago Useche / Daniel | Instalación reproducible (RNF17) | Por hacer |
+| A18 | Demostración de punta a punta y entrega (H5) | 16-dic | 16-dic | 3 | Todos | Demo en vivo completa | Por hacer |
+| A19 | Despliegue en AWS del receptor y TimescaleDB (**nueva**) | 4-dic | 5-dic | 10 | Santiago Avalo | 10 variables llegando cada 10 s; puertos de la base cerrados; plan y compose sin secretos en `main` | Funcionando; falta subir la evidencia a `main` |
+| A20 | Backend `bananin-api` y botón «Medir banano» (**nueva**) | 6-dic | 8-dic | 16 | Santiago Useche / Daniel | La interfaz muestra datos reales sin modo de demostración | Por hacer |
+| A21 | Despliegue de `bananin-api` y prueba de punta a punta (**nueva**) | 8-dic | 9-dic | 8 | Daniel / Santiago Avalo | Un banano real medido de sensor a dashboard y chat | Por hacer |
+| | **Total (BAC v2)** | | | **249** | | | |
 
-**Advertencia sobre la recolección:** las fechas deben ajustarse al estado real de la muestra. La maduración no debe acelerarse artificialmente si eso altera el experimento. Si los 25 ejemplares no alcanzan las etapas necesarias a tiempo, se debe documentar el riesgo y acordar una respuesta; no se debe simular que se completó el seguimiento.
+Tareas de Jira con la etiqueta `evm-Axx`: cada tarea dice a qué actividad aporta.
 
-### Hitos oficiales
+## Hitos
 
-| Hito | Fecha establecida | Evidencia esperada |
-|---|---|---|
-| **H1. Acta y arranque** | 9 de octubre de 2026 | Acta firmada y reunión de inicio. |
-| **H2. Nodo sensor** | 21 de octubre de 2026 | Montaje, calibración y transmisión de datos. |
-| **H3. Dataset** | 18 de noviembre de 2026 | Datos de 25 bananos, limpieza y doble etiquetado. |
-| **H4. Modelos y decisión** | 2 de diciembre de 2026 | Clasificador validado, LLM, tabla de contexto y reglas. |
-| **H5. Integración y entrega** | 16 de diciembre de 2026 | Demostración completa, pruebas, documentación y entrega reproducible. |
+| Hito | Fecha | Evidencia | Estado |
+|---|---|---|---|
+| H1. Acta y arranque | 9-oct | Acta firmada | Cumplido |
+| H2. Nodo sensor | 21-oct (real: 18-nov) | Montaje, calibración y transmisión | Cumplido con retraso |
+| H3. Dataset | 18-nov (real: 4-dic) | 54 bananos con doble etiquetado | Cumplido con retraso (CR-01) |
+| H4. Modelos y decisión | 2-dic → **9-dic** | Clasificador validado; LLM, tabla de contexto y reglas | Reprogramado por CR-02 |
+| H5. Integración y entrega | 16-dic | Demo de punta a punta, pruebas y documentación | Sin cambio |
 
-El cronograma no supone que H1 y H2 ya se hayan cumplido: su estado debe verificarse.
+## Distribución del esfuerzo por entregable
 
-### Distribución propuesta del esfuerzo
+| Entregable | v1 (h) | v2 (h) | Actividades v2 |
+|---|---:|---:|---|
+| E1 Hardware, firmware y conectividad | 40 | 50 | A01, A02, A03, A04, A19 |
+| E2 Dataset, etiquetado y concordancia | 40 | 40 | A05, A06, A07, A08 |
+| E3 Preprocesamiento y clasificación | 40 | 40 | A09, A10 |
+| E4 Backend, LLM, tabla de contexto y reglas | 30 | 46 | A11, A12, A20 |
+| E5 Interfaz: Inicio e Historial | 25 | 25 | A13, A14 |
+| E6 Chat | 20 | 20 | A15 |
+| E7 Integración, pruebas, documentación y demo | 20 | 28 | A16, A17, A18, A21 |
+| **Total** | **215** | **249** | |
 
-La ventana del 26 de octubre al 16 de diciembre equivale aproximadamente a 7,4 semanas. Con una disponibilidad prevista de 40 horas-persona semanales, la capacidad máxima teórica es de alrededor de **296 horas-persona**. Debe ajustarse a la disponibilidad real, incluyendo semanas parciales y compromisos académicos.
+Son horas estimadas de planificación, no horas trabajadas. Las horas reales se registran en Jira (KAN-31 y KAN-60).
 
-Perfecto. Cambiamos Hardware, firmware y conectividad de 32 a 10 horas-persona.
+## Control de cambios
 
-Al hacerlo, el total pasa de 129 a 107 horas-persona. Los porcentajes quedan recalculados así:
-
-### Distribución propuesta del esfuerzo
-
-| Paquete de trabajo                             | Horas propuestas | Porcentaje aproximado |
-| ---------------------------------------------- | ------------------------ | --------------------- |
-| Hardware, firmware y conectividad              | 40                       | 18,6 %                |
-| Dataset, etiquetado y análisis de concordancia | 40                       | 18,6 %                |
-| Preprocesamiento y clasificación ML            | 40                       | 18,6 %                |
-| Backend, LLM, tabla de contexto y reglas       | 30                       | 14,0 %                |
-| Dashboard e historial                          | 25                       | 11,6 %                |
-| Chatbot                                        | 20                       | 9,3 %                 |
-| Integración, pruebas y documentación           | 20                       | 9,3 %                 |
-| Total                                          | 215                      | 100 %                 |
-
-
-Esta distribución es una estimación de planificación, no un registro de horas trabajadas. La capacidad máxima teórica de 215 hora representa la disponibilidad prevista de cada integrante.
-
+| Cambio | Fecha | Qué cambia | Por qué | Aprueba | Estado |
+|---|---|---|---|---|---|
+| v1.0 | 9-nov | Primera línea base, A01–A18, 215 h (PR #5) | — | Equipo | Reemplazada |
+| CR-01 | propuesto el 2-dic | A07 pasa de "seguimiento diario de 25 bananos" a "captura de 54 bananos (sesiones del 19 al 29-nov) con doble etiquetado" | Así se recolectaron los datos; el seguimiento diario de 25 bananos no se hizo | Se incorpora en CR-02 | Absorbido |
+| **CR-02** | **5-dic** | Incluye CR-01. Agrega A19 (despliegue en la nube, +10 h), A20 (backend, +16 h) y A21 (despliegue de la API y prueba de punta a punta, +8 h): trabajo que el producto necesita y que no estaba en la v1. Reprograma A04, A05, A11, A12 y A15 al 6–12-dic y redefine A03, A04, A05 y A12 según lo que de verdad se hace. Las 9 actividades aceptadas se registran con su fecha real de fin. BAC: 215 → 249 h. Ninguna actividad de la v1 se elimina. | El cronograma v1 no reflejaba el trabajo real del equipo (nube, backend) y sus fechas ya no eran alcanzables. Se replanifica el trabajo restante; los cortes anteriores no se recalculan. | Edward Pinto (patrocinador según la RACI) y Daniel Gómez (gerente), al aprobar el PR que trae esta versión; se informa al docente | **Propuesto: se aplica al mezclar el PR** |
