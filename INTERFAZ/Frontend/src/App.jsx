@@ -16,7 +16,7 @@ function temaInicial() {
 export default function App() {
   const [ruta, setRuta] = useState(leerRuta)
   const [tema, setTema] = useState(temaInicial)
-  const [bananos, setBananos] = useState([])
+  const [bananos, setBananos] = useState(null)
   const [banano, setBanano] = useState('')
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState('')
@@ -63,7 +63,7 @@ export default function App() {
         <div className="acciones">
           {esDemo && <span className="chip demo">Datos de demostración</span>}
           <select value={banano} onChange={(e) => setBanano(e.target.value)} aria-label="Banano">
-            {bananos.map((b) => <option key={b}>{b}</option>)}
+            {(bananos ?? []).map((b) => <option key={b}>{b}</option>)}
           </select>
           <button className="tema" onClick={() => setTema(tema === 'dark' ? 'light' : 'dark')}
             aria-label={tema === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}>
@@ -74,7 +74,8 @@ export default function App() {
 
       <main>
         {error && <p className="error" role="alert">No se pudieron cargar los datos: {error}</p>}
-        {!listo ? !error && <p className="estado">Cargando lecturas…</p>
+        {bananos?.length === 0 ? <p className="estado">Todavía no hay sesiones completas en la base de datos.</p>
+          : !listo ? !error && <p className="estado">Cargando lecturas…</p>
           : datos.sesiones.length === 0 ? <p className="estado">{banano} todavía no tiene sesiones.</p>
           : ruta === 'historial' ? <Historial key={banano} sesiones={datos.sesiones} />
           : ruta === 'chat' ? <Chat key={banano} banano={banano} />
