@@ -1,0 +1,4 @@
+{
+  "_ayuda": "Los datos del nodo no traen el ID del banano. Asigna cada banano a un dispositivo y a un rango de fechas. Si 'bananos' esta vacio, cada dispositivo se muestra como un banano.",
+  "bananos": []
+}
