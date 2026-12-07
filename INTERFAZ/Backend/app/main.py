@@ -1,22 +1,29 @@
 import logging
+import re
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import almacen, chat, db, servicio
+from . import almacen, chat, db, llm, servicio
 from .config import settings
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("bananin.api")
 
-app = FastAPI(title="Bananín API", version="0.1.0")
+app = FastAPI(title="Bananín API", version="0.2.0")
 app.add_middleware(CORSMiddleware, allow_origins=list(settings.cors_origins), allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+
+ID_VALIDO = re.compile(r"^[\w\- ]{1,40}$")
 
 
 class Pregunta(BaseModel):
     bananoId: str = Field(max_length=40)
     mensaje: str = Field(min_length=1, max_length=500)
+
+
+class Medicion(BaseModel):
+    dispositivo: str | None = Field(default=None, max_length=40)
 
 
 def _datos(banano: str | None = None):
@@ -31,7 +38,10 @@ def _datos(banano: str | None = None):
 
 @app.get("/api/salud")
 def salud():
-    return {"api": "ok", "base_de_datos": "ok" if db.hay_conexion() else "sin conexión", "uso_llm": almacen.uso_llm()}
+    base = "no se usa (datos simulados)" if servicio.simulado() else ("ok" if db.hay_conexion() else "sin conexión")
+    return {"api": "ok", "fuente_datos": settings.fuente_datos, "base_de_datos": base,
+            "llm": {"proveedor": settings.llm_proveedor, "modelo": settings.llm_modelo, "configurado": llm.disponible()},
+            "uso_llm": almacen.uso_llm()}
 
 
 @app.get("/api/bananos")
@@ -45,6 +55,20 @@ def sesiones_banano(banano_id: str):
     if lista is None:
         raise HTTPException(404, "Banano no encontrado")
     return lista
+
+
+@app.post("/api/bananos/{banano_id}/medir")
+def medir_banano(banano_id: str, m: Medicion | None = None):
+    banano_id = banano_id.strip()
+    if not ID_VALIDO.match(banano_id):
+        raise HTTPException(422, "El ID del banano solo admite letras, números, espacios y guiones (máximo 40)")
+    try:
+        return servicio.medir(banano_id, m.dispositivo if m else None)
+    except HTTPException:
+        raise
+    except Exception:
+        log.exception("Error al registrar la medición")
+        raise HTTPException(503, "No se pudo registrar la medición")
 
 
 @app.post("/api/chat")

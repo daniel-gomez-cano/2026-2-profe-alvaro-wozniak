@@ -18,6 +18,12 @@ export const getBananos = async () => (esDemo ? BANANOS : http('/api/bananos'))
 export const getSesiones = async (id) =>
   esDemo ? SESIONES[id] : http(`/api/bananos/${encodeURIComponent(id)}/sesiones`)
 
+// Botón «Medir banano». Responde {bananoId, listoEnSeg, simulada}
+export async function medir(bananoId) {
+  if (esDemo) return { bananoId, listoEnSeg: 0, simulada: true }
+  return http(`/api/bananos/${encodeURIComponent(bananoId)}/medir`, { method: 'POST' })
+}
+
 export async function preguntar(bananoId, mensaje) {
   if (!esDemo) return http('/api/chat', { method: 'POST', body: JSON.stringify({ bananoId, mensaje }) })
   // Respuestas por palabras clave; solo usan datos almacenados (RF29)

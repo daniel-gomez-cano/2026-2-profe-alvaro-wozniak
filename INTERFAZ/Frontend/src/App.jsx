@@ -3,6 +3,7 @@ import { getBananos, getSesiones, esDemo } from './services/api.js'
 import Inicio from './pages/Inicio.jsx'
 import Historial from './pages/Historial.jsx'
 import Chat from './pages/Chat.jsx'
+import MedirBanano from './components/MedirBanano.jsx'
 
 const PAGINAS = { inicio: 'Inicio', historial: 'Historial', chat: 'Bananín' }
 const REFRESCO_MS = 10000
@@ -33,9 +34,15 @@ export default function App() {
     try { localStorage.setItem('tema', tema) } catch { /* sin almacenamiento */ }
   }, [tema])
 
-  useEffect(() => {
-    getBananos().then((l) => { setBananos(l); setBanano(l[0] ?? '') }).catch((e) => setError(e.message))
-  }, [])
+  const cargarBananos = (elegido) => getBananos()
+    .then((l) => { setBananos(l); setBanano(elegido && l.includes(elegido) ? elegido : (l[0] ?? '')) })
+    .catch((e) => setError(e.message))
+
+  useEffect(() => { cargarBananos() }, [])
+
+  // Al terminar una medición se recarga la lista y se muestra ese banano
+  const alMedir = (id) => { setDatos(null); cargarBananos(id) }
+  const simulada = !!datos?.sesiones?.at(-1)?.simulada
 
   // Sondeo: actualiza sin recargar (RF20). Se puede cambiar por WebSocket o SSE.
   useEffect(() => {
@@ -62,6 +69,8 @@ export default function App() {
         </nav>
         <div className="acciones">
           {esDemo && <span className="chip demo">Datos de demostración</span>}
+          {simulada && <span className="chip demo" title="Lecturas reales del dataset de captura, reproducidas como si llegaran del sensor">Datos simulados</span>}
+          {!esDemo && <MedirBanano sugerido={banano} alTerminar={alMedir} />}
           <select value={banano} onChange={(e) => setBanano(e.target.value)} aria-label="Banano">
             {(bananos ?? []).map((b) => <option key={b}>{b}</option>)}
           </select>

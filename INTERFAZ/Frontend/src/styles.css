@@ -131,3 +131,13 @@ tbody tr:last-child td { border: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Botón «Medir banano» y tarjeta «Opciones de venta» */
+.medir { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.medir input { width: 130px; }
+.medir button { background: var(--linea); color: #1b1b1b; border: 0; border-radius: 12px; padding: 8px 12px; font-weight: 600; cursor: pointer; }
+.medir button:disabled { opacity: .6; cursor: wait; }
+.medir-msg { flex-basis: 100%; }
+.ventas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; margin-top: 16px; }
+.compradores { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.compradores a { color: inherit; }

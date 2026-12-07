@@ -16,6 +16,7 @@ El backend debe permitir CORS para el origen del frontend.
 | GET | `/api/bananos` | `["R 211","R 212"]` |
 | GET | `/api/bananos/{id}/sesiones` | lista de sesiones, de la más antigua a la más reciente |
 | POST | `/api/chat` `{bananoId, mensaje}` | `{"respuesta":"..."}` |
+| POST | `/api/bananos/{id}/medir` | `{"bananoId":"R 211","listoEnSeg":60,"simulada":false}` |
 
 Sesión:
 ```json
@@ -29,5 +30,4 @@ Sesión:
 Con backend, las sesiones se consultan cada 10 s.
 
 ## Pendiente
-- Si el LLM falla el esquema (RF17), la sesión llega sin destino: falta mostrar ese estado.
 - Autenticación.
