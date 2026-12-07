@@ -7,7 +7,7 @@ npm run dev
 Requiere Node 20.19+ o 22.12+.
 
 ## Conectar el backend
-Copia `.env.example` a `.env` y define `VITE_API_URL=http://localhost:8000`.
+Con el backend corriendo en el puerto 8000, `npm run dev` le reenvía `/api` (ver `vite.config.js`); no hace falta `VITE_API_URL`.
 Sin esa variable se usan datos de demostración. Todo el acceso a datos está en `src/services/api.js`.
 El backend debe permitir CORS para el origen del frontend.
 

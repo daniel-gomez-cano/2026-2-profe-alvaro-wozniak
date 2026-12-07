@@ -19,7 +19,7 @@ En otra terminal, la interfaz:
 ```powershell
 cd INTERFAZ\Frontend
 npm install
-$env:VITE_API_URL="http://localhost:8000"; npm run dev
+npm run dev            # /api se reenvía solo a http://127.0.0.1:8000 (vite.config.js); no definas VITE_API_URL
 ```
 Abre `http://localhost:5173`. `http://localhost:8000/api/salud` muestra la fuente de datos, el LLM configurado y el uso acumulado.
 
