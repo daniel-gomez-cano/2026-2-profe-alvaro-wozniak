@@ -138,3 +138,25 @@ def test_chat_contexto_explica_descartes():
     vistos = []
     r = chat.responder("B01", "¿por qué no a Bogotá?", [s], lambda *a, **k: vistos.append(a[2]) or "Porque no alcanza.")
     assert r == "Porque no alcanza." and "canales_descartados" in vistos[0]
+
+
+def test_llm_reintenta_si_el_proveedor_esta_saturado(monkeypatch):
+    from app import llm
+    vistos = []
+    def prov(system, user, max_tokens, json_mode, modelo):
+        vistos.append(modelo)
+        if len(vistos) < 4:
+            raise RuntimeError("503 UNAVAILABLE. This model is currently experiencing high demand")
+        return "ok", 10, 2
+    monkeypatch.setattr(llm, "_gemini", prov)
+    monkeypatch.setattr(llm, "ESPERAS_SEG", (0, 0))
+    monkeypatch.setattr(llm.settings.__class__, "api_key_llm", property(lambda s: "x"))
+    assert llm.llamar("decision", "s", "u") == "ok"
+    assert vistos[:3] == [llm.settings.gemini_modelo] * 3 and vistos[3] == llm.settings.gemini_modelo_respaldo
+    def roto(*a):
+        raise ValueError("400 INVALID_ARGUMENT")
+    monkeypatch.setattr(llm, "_gemini", roto)
+    try:
+        llm.llamar("decision", "s", "u"); assert False
+    except ValueError:
+        pass

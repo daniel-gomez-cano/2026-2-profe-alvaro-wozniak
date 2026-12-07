@@ -33,6 +33,7 @@ SYSTEM = (
     "que le quedan (salen de una tabla: no los cambies), un índice relativo de gases (COV, solo contexto, no es un "
     "diagnóstico) y una lista CERRADA de opciones permitidas, cada una con su valor estimado y compradores. "
     "Elige UNA opción de la lista, la que mejor aproveche el banano antes de que se dañe. "
+    "En etapa 4 (muy maduro) prefiere procesar, salvo que el índice de COV sea menor que 2,5 y quede al menos 1 día. "
     "Escribe la justificación en español sencillo para un bodeguero, máximo 300 caracteres: menciona la etapa, los días "
     "y por qué ese canal conviene. No inventes empresas, precios ni días. "
     'Responde SOLO con un JSON: {"accion": "...", "canal": "...", "justificacion": "...", "confianza": 0.0}'
@@ -41,7 +42,8 @@ SYSTEM = (
 
 def _extraer_json(texto: str) -> dict:
     limpio = re.sub(r"^```(?:json)?|```$", "", texto.strip(), flags=re.M).strip()
-    return json.loads(limpio[limpio.index("{"): limpio.rindex("}") + 1])
+    limpio = re.sub(r"\\u(?![0-9a-fA-F]{4})", r"\\\\u", limpio)  # a veces el modelo escribe un \u incompleto
+    return json.loads(limpio[limpio.index("{"): limpio.rindex("}") + 1], strict=False)
 
 
 def _prompt(s: dict) -> str:

@@ -45,6 +45,8 @@ class Settings:
     llm_proveedor: str = _e("LLM_PROVEEDOR", "gemini").lower()
     gemini_api_key: str = _e("GEMINI_API_KEY")
     gemini_modelo: str = _e("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    # Si el modelo principal está saturado (503), se prueba este. Vacío = sin respaldo.
+    gemini_modelo_respaldo: str = _e("GEMINI_MODEL_RESPALDO", "gemini-3.1-flash-lite")
     anthropic_api_key: str = _e("ANTHROPIC_API_KEY")
     anthropic_modelo: str = _e("LLM_MODEL", "claude-haiku-5-5")
 
