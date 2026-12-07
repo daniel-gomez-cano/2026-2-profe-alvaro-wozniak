@@ -4,6 +4,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .variables import FEATURES
+
 
 def hsv(r: float, g: float, b: float, clear: float) -> tuple[float, float, float]:
     """H en grados, S y V en 0-1, a partir del promedio de la sesion (RF11 b).
@@ -66,6 +68,7 @@ def construir(filas: list[dict], cfg_bananos: list[dict], divisor: int) -> dict[
             "color": color_css(r, g, b),
             "h": round(h, 1), "s": round(s, 3), "v": round(v, 3),
             "covIndice": round(float(f["cov"]), 2),
+            "variablesModelo": {k: (None if f.get(k) is None else float(f[k])) for k in FEATURES} if "r_prom" in f else None,
         })
     for lista in resultado.values():
         _velocidades(lista)

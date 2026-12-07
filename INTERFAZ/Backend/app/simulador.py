@@ -9,9 +9,10 @@ from functools import lru_cache
 from statistics import mean, mode
 
 from . import sesiones
+from .variables import FEATURES, de_zonas
 from .config import settings
 
-SERIE = "SIM-LOTE"  # serie de demostración armada con lecturas de distintos bananos, de verde a muy maduro
+SERIE = "SIM-LOTE"  # serie de demostración armada con lecturas de distintos bananos, de E1 (verde) a E4 (maduro)
 
 
 @lru_cache(maxsize=1)
@@ -26,7 +27,11 @@ def grupos() -> dict[str, dict]:
     for clave, rs in sorted(filas.items()):
         z = lambda c: mean(float(r[f"{c}_{p}"]) for r in rs for p in ("top", "mid", "bot"))
         clear = z("C")
-        salida[clave] = {"banano": rs[0]["id_banano"], "tomas": len(rs), "c": clear,
+        # Variables del modelo por captura (3 zonas), promediadas entre las capturas de la sesión
+        por_captura = [de_zonas([{k: float(r[f"{k}_{p}"]) for k in "RGBHS"} for p in ("top", "mid", "bot")], float(r["mq_rs"]))
+                       for r in rs]
+        variables = {f: (mean(v) if (v := [x[f] for x in por_captura if x[f] is not None]) else None) for f in FEATURES}
+        salida[clave] = {"banano": rs[0]["id_banano"], "tomas": len(rs), "c": clear, "variables": variables,
                          "r": z("R") * clear, "g": z("G") * clear, "b": z("B") * clear,
                          "cov": mean(float(r["mq_ratio"]) for r in rs),
                          "etapaReal": int(mode(int(r["estado"]) for r in rs))}
@@ -34,7 +39,8 @@ def grupos() -> dict[str, dict]:
 
 
 def _fila(dispositivo: str, t0: float, g: dict) -> dict:
-    return {"device_id": dispositivo, "t0": t0, "tomas": g["tomas"], "r": g["r"], "g": g["g"], "b": g["b"], "c": g["c"], "cov": g["cov"]}
+    return {"device_id": dispositivo, "t0": t0, "tomas": g["tomas"], "r": g["r"], "g": g["g"], "b": g["b"], "c": g["c"],
+            "cov": g["cov"], **g["variables"]}
 
 
 def elegir_grupo(banano: str, mediciones: list[dict]) -> str:
