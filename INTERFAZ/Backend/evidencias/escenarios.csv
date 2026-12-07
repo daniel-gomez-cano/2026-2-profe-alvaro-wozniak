@@ -1,0 +1,13 @@
+id,etapa,covIndice,descripcion,acciones_esperadas
+E01,1,1.6,Verde con COV bajo,enviar_lejos
+E02,1,2.4,Verde con COV medio,enviar_lejos
+E03,1,3.1,Verde con COV alto,enviar_lejos|vender_local
+E04,2,1.7,Pintón con COV bajo,vender_local|enviar_lejos
+E05,2,2.6,Pintón con COV medio,vender_local|enviar_lejos
+E06,2,3.2,Pintón con COV alto,vender_local
+E07,3,1.8,Maduro con COV bajo,vender_local
+E08,3,2.7,Maduro con COV medio,vender_local
+E09,3,3.3,Maduro con COV alto,vender_local|procesar
+E10,4,1.9,Muy maduro con COV bajo,procesar|vender_local
+E11,4,2.9,Muy maduro con COV medio,procesar
+E12,4,3.4,Muy maduro con COV alto,procesar

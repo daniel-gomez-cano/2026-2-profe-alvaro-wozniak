@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "nota": "Solo entran lugares con una fuente pública. No hay contactos personales. Orden de ciudades: Tuluá, Buga, Cali, Palmira, Cartago. Canales sin nombres verificados (industria, compost) quedan vacíos.",
+  "orden_ciudades": ["Tuluá", "Buga", "Cali", "Palmira", "Cartago"],
+  "compradores": [
+    { "id": "galeria_tulua", "nombre": "Galería (plaza de mercado) de Tuluá", "canales": ["plaza_mercado"], "ciudad": "Tuluá",
+      "fuente": "https://occidente.co/regionales/valle-del-cauca/avanzan-obras-en-la-galeria-de-tulua/", "verificado": "2026-12-07" },
+    { "id": "cavasa", "nombre": "Cavasa, Central de Abastecimientos del Valle del Cauca", "canales": ["mayorista"], "ciudad": "Cali",
+      "fuente": "https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSASemanal-11jul17jul-2026.pdf", "verificado": "2026-12-07" },
+    { "id": "santa_elena", "nombre": "Mercado mayorista Santa Elena", "canales": ["mayorista"], "ciudad": "Cali",
+      "fuente": "https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSADiario-17jul2026.pdf", "verificado": "2026-12-07" },
+    { "id": "alameda", "nombre": "Plaza de Mercado Alameda", "canales": ["plaza_mercado"], "ciudad": "Cali",
+      "fuente": "https://www.cali.gov.co/bienesyservicios/publicaciones/178273/plaza-de-mercado-alameda-iman-del-turismo-gastronomico-en-cali/", "verificado": "2026-12-07" },
+    { "id": "banco_alimentos_cali", "nombre": "Banco de Alimentos de la Arquidiócesis de Cali", "canales": ["banco_alimentos"], "ciudad": "Cali",
+      "fuente": "https://www.cali.gov.co/emru/publicaciones/195633/el-banco-de-alimentos-reafirma-la-continuidad-de-sus-alianzas-sociales-con-la-alcaldia-de-cali/", "verificado": "2026-12-07" },
+    { "id": "corabastos", "nombre": "Corabastos", "canales": ["nacional_otra_ciudad"], "ciudad": "Bogotá",
+      "fuente": "https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSADiario-26dic2025.pdf", "verificado": "2026-12-07" },
+    { "id": "cma", "nombre": "Central Mayorista de Antioquia", "canales": ["nacional_otra_ciudad"], "ciudad": "Medellín",
+      "fuente": "https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSADiario-26dic2025.pdf", "verificado": "2026-12-07" }
+  ]
+}

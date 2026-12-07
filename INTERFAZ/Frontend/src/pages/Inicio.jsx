@@ -37,11 +37,12 @@ export default function Inicio({ sesiones }) {
             <p className="eyebrow">Etapa de maduración</p>
             <p className="cifra"><Contador valor={s.etapa} prefijo="E" /></p>
             <div className="etapas">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= s.etapa ? 'llena' : ''} style={{ transitionDelay: `${n * 180}ms` }} />)}</div>
+            {s.etapaReal != null && <p className="muted">Etiqueta humana del dataset: E{s.etapaReal}</p>}
           </Reveal>
           <Reveal className="card" retraso={120}>
             <p className="eyebrow">Vida útil restante</p>
-            <p className="cifra"><Contador valor={s.vidaUtilDias} prefijo="≈ " /> <small>días</small></p>
-            <p className="muted">Según la tabla de contexto</p>
+            <p className="cifra"><Contador valor={s.vidaUtilDias} prefijo="≈ " /> <small>{s.vidaUtilDias === 1 ? "día" : "días"}</small></p>
+            <p className="muted">{s.vidaUtilRango ? `Entre ${s.vidaUtilRango[0]} y ${s.vidaUtilRango[1]} días · ` : ''}Según la tabla de contexto</p>
           </Reveal>
           <Reveal className="card" retraso={240}>
             <p className="eyebrow">Índice de COV</p>
@@ -68,7 +69,9 @@ export default function Inicio({ sesiones }) {
           <p className="justificacion"><Escribir texto={s.justificacion ?? s.errorDecision ?? 'No hay recomendación para esta sesión.'} /></p>
         </Reveal>
 
-        <LotePorEtapa />   {/* nuevo */}
+        <OpcionesVenta s={s} />
+
+        <LotePorEtapa />
       </section>
 
       <section className="bloque">
@@ -80,5 +83,44 @@ export default function Inicio({ sesiones }) {
         <Grafica titulo="Etapa en el tiempo" nota="E1 a E4" datos={sesiones} campo="etapa" escalonada dominio={[1, 4]} ticks={[1, 2, 3, 4]} formato={(v) => `E${v}`} />
       </section>
     </>
+  )
+}
+
+// Tarjeta «Opciones de venta» (KAN-58): canal, valor y compradores verificados, o el aviso de que no hay recomendación
+function OpcionesVenta({ s }) {
+  if (s.destino == null) {
+    return (
+      <Reveal className="card ventas">
+        <p className="eyebrow">Opciones de venta</p>
+        <p className="cifra">Sin recomendación por ahora</p>
+        <p className="muted">{s.errorDecision ?? 'No hay una decisión para esta sesión.'} Los días de vida útil siguen saliendo de la tabla de contexto.</p>
+      </Reveal>
+    )
+  }
+  if (!s.canal) return null
+  return (
+    <Reveal className="card ventas">
+      <div>
+        <p className="eyebrow">Opciones de venta</p>
+        <p className="cifra">{s.canalNombre}</p>
+        <p className="muted">
+          {DESTINOS[s.destino]} · {s.valorCopKg == null ? 'sin valor' : `$${s.valorCopKg.toLocaleString('es-CO')} por kg`}
+          {s.origenDecision === 'llm' ? ' · elegido por el LLM dentro de las opciones que permiten las reglas' : ''}
+        </p>
+      </div>
+      <div>
+        <p className="eyebrow">Compradores verificados</p>
+        {s.compradores?.length ? (
+          <ul className="compradores">
+            {s.compradores.map((c) => (
+              <li key={c.nombre}>
+                <strong>{c.nombre}</strong> <span className="muted">· {c.ciudad}</span>
+                {c.fuente && <> · <a href={c.fuente} target="_blank" rel="noreferrer">fuente</a></>}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="muted">Todavía no hay compradores verificados para este canal.</p>}
+      </div>
+    </Reveal>
   )
 }

@@ -1,0 +1,21 @@
+repeticion,sin_respuesta_del_proveedor,accion,canal,corregida,json_valido_primer_intento,justificacion
+1,False,vender_local,mayorista,False,True,El banano está en etapa maduro con 3 días de vida útil. Conviene venderlo en la central mayorista para aprovechar su valor comercial antes de que se pase.
+2,True,,,False,False,
+3,False,vender_local,mayorista,False,True,"El banano está en etapa 3 (maduro) con 3 días de vida útil. Aún tiene buena firmeza para la venta mayorista, logrando el mejor valor económico antes de que madure por completo."
+4,False,vender_local,mayorista,False,True,El banano está en etapa 3 (maduro) y le quedan 3 días de vida útil. Conviene venderlo en la central mayorista del Valle para aprovechar su buen estado y obtener el mayor valor comercial antes de que madure más.
+5,False,vender_local,mayorista,False,True,El banano está en etapa 3 maduro y le quedan 3 días de vida útil. Conviene venderlo en la central mayorista para aprovechar su buen estado y obtener el mayor valor comercial en la región.
+6,False,vender_local,mayorista,False,True,"El banano está en etapa 3 maduro y le quedan 3 días de vida útil. Como aún tiene buen tiempo de venta, conviene enviarlo a la Central mayorista del Valle para aprovechar su valor comercial en el mercado."
+7,False,vender_local,mayorista,False,True,El banano está en etapa 3 (maduro) con 3 días de vida útil. Conviene venderlo en la central mayorista para aprovechar su valor comercial antes de que madure más.
+8,False,vender_local,mayorista,False,True,El banano está en etapa 3 (maduro) y le quedan 3 días de vida útil. Conviene venderlo en la central mayorista para aprovechar su buen precio antes de que madure más.
+9,False,vender_local,mayorista,False,True,El banano está en etapa maduro con 3 días de vida útil. Conviene venderlo en la central mayorista del Valle porque tiene buen precio y tiempo suficiente para comercializarse localmente.
+10,False,vender_local,mayorista,False,True,El banano está en etapa 3 (Maduro) y le quedan 3 días de vida útil. Conviene venderlo en la Central mayorista del Valle porque aún tiene buen tiempo en mostrador para el mercado local.
+11,False,vender_local,mayorista,False,True,El banano está en etapa 3 (maduro) y tiene 3 días de vida útil. Conviene venderlo en la central mayorista para aprovechar su buen estado y obtener el mayor valor en el mercado local.
+12,False,vender_local,mayorista,False,True,El banano está en etapa 3 maduro y le quedan 3 días de vida útil. Conviene venderlo en la central mayorista para aprovechar su buen estado y obtener el mejor precio antes de que madure más.
+13,False,vender_local,mayorista,False,True,"El banano está en etapa 3 maduro y le quedan 3 días de vida útil. Como aún tiene buen tiempo de venta, conviene enviarlo a la Central mayorista del Valle para aprovechar su valor comercial antes de que madure más."
+14,False,vender_local,mayorista,False,True,"Como está en etapa 3 (maduro) y le quedan 3 días de vida \u00útil, conviene venderlo en la central mayorista para aprovechar su buen estado y obtener el mayor valor en el mercado local."
+15,False,vender_local,mayorista,False,True,El banano está en etapa 3 (maduro) y le quedan 3 días de vida útil. Conviene venderlo en la central mayorista del Valle para aprovechar su valor antes de que se pase.
+16,False,vender_local,mayorista,False,True,"El banano está en etapa 3 (maduro) con 3 días de vida útil. Aún tiene firmeza para el mercado mayorista, logrando el mejor valor (1.620 COP/kg) antes de que madure por completo."
+17,False,vender_local,mayorista,False,True,El banano está en etapa 3 (maduro) con 3 días de vida útil. Conviene venderlo en la central mayorista para aprovechar su valor comercial antes de que madure más.
+18,True,,,False,False,
+19,False,vender_local,mayorista,False,True,"El banano está en etapa 3 (maduro) con 3 días de vida útil. Aún tiene buena firmeza para la venta mayorista, logrando el mejor valor económico antes de que se dañe."
+20,False,vender_local,mayorista,False,True,"El banano está en etapa 3 (maduro) y tiene 3 días de vida útil. Aún es apto para el mercado mayorista, lo que permite obtener el mejor valor antes de que pierda frescura."

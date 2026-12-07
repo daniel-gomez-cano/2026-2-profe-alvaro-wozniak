@@ -35,31 +35,47 @@ def test_asignar_banano_por_rango():
 
 
 def test_etapas_por_color():
-    assert [etapas.etapa_por_color(h) for h in (76, 60, 50, 38)] == [1, 2, 3, 4]
+    assert [etapas.etapa_por_color(h) for h in (60, 50, 46, 38)] == [1, 2, 3, 4]
 
 
-# --- Reglas RF18: (a) transporte, (b) calidad minima, (c) catalogo, y rango de valor (RF16) ---
+# --- Reglas RF18: (a) transporte y margen, (b) etapa del canal, (c) catálogo ---
+def test_opciones_por_etapa():
+    from app import tabla
+    canales = lambda e: {o["canal"] for o in tabla.opciones(e)}
+    assert "nacional_otra_ciudad" in canales(1) and "nacional_otra_ciudad" not in canales(3)
+    assert canales(4) >= {"plaza_mercado", "industria_alimentos", "banco_alimentos"}
+    assert all(o["accion"] in tabla.CATALOGO for e in (1, 2, 3, 4) for o in tabla.opciones(e))
+
+
 def test_regla_a_transporte():
     import app.tabla as tb
     t = json.loads(json.dumps(tb.cargar()))
-    assert not reglas.aplicar(2, "enviar_lejos", 2900, t)["corregidaPorReglas"]        # vida 5 >= transporte 4
-    t["etapas"]["3"]["destinos_permitidos"].append("enviar_lejos")                      # calidad ok, pero vida 3 < 4
-    r = reglas.aplicar(3, "enviar_lejos", 2400, t)
-    assert r["corregidaPorReglas"] and r["destino"] == "vender_local"
-    assert "transporte" in r["motivoCorreccion"]
+    assert not reglas.aplicar(2, "enviar_lejos", "nacional_otra_ciudad", t)["corregidaPorReglas"]   # vida 5 >= 2 + 1
+    t["canales"]["nacional_otra_ciudad"]["etapas"].append(3)                                         # etapa ok, pero vida 3 < 2 + 1 + ...
+    t["canales"]["nacional_otra_ciudad"]["transporte_dias"] = 3
+    r = reglas.aplicar(3, "enviar_lejos", "nacional_otra_ciudad", t)
+    assert r["corregidaPorReglas"] and r["destino"] == "vender_local" and "transporte" in r["motivoCorreccion"]
 
 
-def test_regla_b_calidad_minima():
-    r = reglas.aplicar(4, "vender_local", 1000)
-    assert r["corregidaPorReglas"] and r["destino"] == "procesar" and r["valorCopKg"] == 1300
-    assert r["decisionOriginal"]["accion"] == "vender_local"
+def test_regla_b_etapa_del_canal():
+    r = reglas.aplicar(4, "enviar_lejos", "nacional_otra_ciudad")
+    assert r["corregidaPorReglas"] and r["canal"] == "industria_alimentos" and r["destino"] == "procesar"
+    assert r["decisionOriginal"] == {"accion": "enviar_lejos", "canal": "nacional_otra_ciudad"}
 
 
-def test_regla_c_catalogo_y_valor():
-    r = reglas.aplicar(3, "regalar", 0)
-    assert r["corregidaPorReglas"] and r["destino"] == "vender_local"
-    r = reglas.aplicar(3, "vender_local", 999999)
-    assert r["corregidaPorReglas"] and r["valorCopKg"] == 2400
+def test_regla_c_catalogo_y_canal_de_otra_accion():
+    assert reglas.aplicar(3, "regalar", "mayorista")["corregidaPorReglas"]
+    assert reglas.aplicar(3, "vender_local", "exportacion")["corregidaPorReglas"]
+    r = reglas.aplicar(3, "procesar", "mayorista")
+    assert r["corregidaPorReglas"] and "no corresponde" in r["motivoCorreccion"]
+
+
+def test_precio_y_compradores_salen_de_la_tabla():
+    from app import tabla
+    assert tabla.precio(2, "mayorista") == 1900
+    c = tabla.compradores("plaza_mercado")
+    assert c[0]["ciudad"] == "Tuluá" and len(c) <= 3
+    assert tabla.compradores("compost_animal") == []
 
 
 def sesion(etapa=3, sid="B01-20261204120000"):
@@ -68,17 +84,19 @@ def sesion(etapa=3, sid="B01-20261204120000"):
 
 def test_decision_llm_valida_se_guarda_y_no_repite():
     llamadas = []
-    def falso(tipo, system, user, max_tokens):
-        llamadas.append(1)
-        return '```json\n{"accion":"vender_local","justificacion":"Quedan 3 días.","confianza":0.8,"valor_estimado_cop":2300}\n```'
+    def falso(tipo, system, user, max_tokens, json_mode=False):
+        llamadas.append(json_mode)
+        assert "opciones_permitidas" in user
+        return '```json\n{"accion":"vender_local","canal":"plaza_mercado","justificacion":"Quedan 3 días.","confianza":0.8}\n```'
     d = decision.con_llm(sesion(sid="S-ok"), falso)
-    assert d["destino"] == "vender_local" and d["origenDecision"] == "llm" and d["valorCopKg"] == 2300
+    assert d["destino"] == "vender_local" and d["canal"] == "plaza_mercado" and d["origenDecision"] == "llm"
+    assert d["valorCopKg"] == 1450 and d["vidaUtilRango"] == [2, 4] and d["compradores"][0]["ciudad"] == "Tuluá"
     decision.con_llm(sesion(sid="S-ok"), falso)
-    assert len(llamadas) == 1
+    assert llamadas == [True]
 
 
 def test_decision_corregida_por_reglas():
-    falso = lambda *a: '{"accion":"enviar_lejos","justificacion":"Enviar.","confianza":0.9,"valor_estimado_cop":2000}'
+    falso = lambda *a, **k: '{"accion":"enviar_lejos","canal":"nacional_otra_ciudad","justificacion":"Enviar.","confianza":0.9}'
     d = decision.con_llm(sesion(etapa=4, sid="S-cor"), falso)
     assert d["corregidaPorReglas"] and d["destino"] == "procesar" and d["origenDecision"] == "reglas"
     assert d["decisionOriginal"]["accion"] == "enviar_lejos"
@@ -86,8 +104,8 @@ def test_decision_corregida_por_reglas():
 
 def test_decision_esquema_invalido_reintenta_y_falla_sin_destino():
     llamadas = []
-    def malo(*a):
-        llamadas.append(1); return '{"accion":"regalar","justificacion":"x","confianza":3,"valor_estimado_cop":-1}'
+    def malo(*a, **k):
+        llamadas.append(1); return '{"accion":"regalar","canal":"x","justificacion":"x","confianza":3}'
     d = decision.con_llm(sesion(sid="S-mal"), malo)
     assert len(llamadas) == 2 and d["destino"] is None and d["errorDecision"]
     decision.con_llm(sesion(sid="S-mal"), malo)          # en espera: no vuelve a llamar
@@ -97,4 +115,48 @@ def test_decision_esquema_invalido_reintenta_y_falla_sin_destino():
 
 def test_decision_por_tabla_sin_llm():
     d = decision.por_tabla(3)
-    assert d["destino"] == "vender_local" and d["confianza"] is None and d["origenDecision"] == "tabla"
+    assert d["destino"] == "vender_local" and d["canal"] == "plaza_mercado" and d["confianza"] is None
+    assert d["origenDecision"] == "tabla" and d["valorCopKg"] == 1450
+
+
+# --- Fuente simulada y chat ---
+def test_simulador_usa_lecturas_reales():
+    from app import simulador
+    g = simulador.grupos()
+    assert len(g) >= 50 and all(1 <= x["etapaReal"] <= 4 for x in g.values())
+    datos = simulador.cargar([])
+    assert len(datos[simulador.SERIE]) == 8 and all(s["simulada"] for s in datos[simulador.SERIE])
+    m = [{"banano": "R 211", "fila_sim": next(iter(g)), "desde": 1796600000.0}]
+    assert len(simulador.cargar(m)["R 211"]) == 1
+
+
+def test_chat_contexto_explica_descartes():
+    from app import chat
+    s = {**sesion(etapa=3), **decision.por_tabla(3), "fecha": "2026-12-07T10:00:00+00:00", "h": 45.0}
+    ctx = chat.contexto("B01", [s])
+    assert ctx["canales_descartados"] and any("vida útil" in m or "etapa" in m for m in ctx["canales_descartados"].values())
+    vistos = []
+    r = chat.responder("B01", "¿por qué no a Bogotá?", [s], lambda *a, **k: vistos.append(a[2]) or "Porque no alcanza.")
+    assert r == "Porque no alcanza." and "canales_descartados" in vistos[0]
+
+
+def test_llm_reintenta_si_el_proveedor_esta_saturado(monkeypatch):
+    from app import llm
+    vistos = []
+    def prov(system, user, max_tokens, json_mode, modelo):
+        vistos.append(modelo)
+        if len(vistos) < 4:
+            raise RuntimeError("503 UNAVAILABLE. This model is currently experiencing high demand")
+        return "ok", 10, 2
+    monkeypatch.setattr(llm, "_gemini", prov)
+    monkeypatch.setattr(llm, "ESPERAS_SEG", (0, 0))
+    monkeypatch.setattr(llm.settings.__class__, "api_key_llm", property(lambda s: "x"))
+    assert llm.llamar("decision", "s", "u") == "ok"
+    assert vistos[:3] == [llm.settings.gemini_modelo] * 3 and vistos[3] == llm.settings.gemini_modelo_respaldo
+    def roto(*a):
+        raise ValueError("400 INVALID_ARGUMENT")
+    monkeypatch.setattr(llm, "_gemini", roto)
+    try:
+        llm.llamar("decision", "s", "u"); assert False
+    except ValueError:
+        pass

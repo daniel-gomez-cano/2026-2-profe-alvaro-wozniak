@@ -49,7 +49,7 @@ Con `COMPOSE_FILE`, el comando `docker compose` de siempre ya incluye los dos ar
 **b) Variables de la API:**
 ```bash
 cp backend/.env.servidor.example backend/.env
-nano backend/.env          # DB_PASSWORD (la del paso 2), CORS_ORIGINS con tu SITIO, ANTHROPIC_API_KEY
+nano backend/.env          # DB_PASSWORD (la del paso 2), CORS_ORIGINS con tu SITIO, GEMINI_API_KEY
 chmod 600 backend/.env
 ```
 Revisa `UNIX_TIME_UNIT` (`s` o `ms`) mirando un valor de `unix_time` en la base.

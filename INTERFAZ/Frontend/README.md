@@ -7,7 +7,7 @@ npm run dev
 Requiere Node 20.19+ o 22.12+.
 
 ## Conectar el backend
-Copia `.env.example` a `.env` y define `VITE_API_URL=http://localhost:8000`.
+Con el backend corriendo en el puerto 8000, `npm run dev` le reenvía `/api` (ver `vite.config.js`); no hace falta `VITE_API_URL`.
 Sin esa variable se usan datos de demostración. Todo el acceso a datos está en `src/services/api.js`.
 El backend debe permitir CORS para el origen del frontend.
 
@@ -16,6 +16,7 @@ El backend debe permitir CORS para el origen del frontend.
 | GET | `/api/bananos` | `["R 211","R 212"]` |
 | GET | `/api/bananos/{id}/sesiones` | lista de sesiones, de la más antigua a la más reciente |
 | POST | `/api/chat` `{bananoId, mensaje}` | `{"respuesta":"..."}` |
+| POST | `/api/bananos/{id}/medir` | `{"bananoId":"R 211","listoEnSeg":60,"simulada":false}` |
 
 Sesión:
 ```json
@@ -29,5 +30,4 @@ Sesión:
 Con backend, las sesiones se consultan cada 10 s.
 
 ## Pendiente
-- Si el LLM falla el esquema (RF17), la sesión llega sin destino: falta mostrar ese estado.
 - Autenticación.

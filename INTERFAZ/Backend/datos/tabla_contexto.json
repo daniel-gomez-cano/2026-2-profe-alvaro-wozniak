@@ -1,19 +1,28 @@
 {
-  "version": "borrador-1",
-  "nota": "SUPUESTO: valores de ejemplo, no son de mercado. Deben ser validados por el cliente (RF19) y cada fila debe tener su fuente.",
-  "transporte_dias": { "vender_local": 0, "enviar_lejos": 4, "procesar": 1, "descartar": 0 },
+  "version": "1.0",
+  "fecha": "2026-12-07",
+  "validado_por": null,
+  "fecha_validacion": null,
+  "nota": "Los días, factores y canales son SUPUESTOS del equipo hasta que el cliente (Isabella Agudelo) y el bodeguero (Fenibal Botero) los validen (RF19). El precio base sí tiene fuente.",
+  "precio_base_cop_kg": {
+    "valor": 1900,
+    "producto": "banano",
+    "fuente": "DANE-SIPSA, boletín diario del 26-dic-2025: banano en la Central Mayorista de Antioquia a $1.900/kg (último valor publicado que se encontró; no se halló el de Cavasa para dic-2026)",
+    "url": "https://www.dane.gov.co/files/operaciones/SIPSA/bol-SIPSADiario-26dic2025.pdf"
+  },
+  "margen_seguridad_dias": 1,
   "etapas": {
-    "1": { "nombre": "Verde", "vida_util_dias": 8, "accion_tabla": "enviar_lejos",
-           "destinos_permitidos": ["enviar_lejos", "vender_local", "procesar"],
-           "precio_cop_kg": { "enviar_lejos": 2600, "vender_local": 2400, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" },
-    "2": { "nombre": "Pintón", "vida_util_dias": 5, "accion_tabla": "enviar_lejos",
-           "destinos_permitidos": ["enviar_lejos", "vender_local", "procesar"],
-           "precio_cop_kg": { "enviar_lejos": 2900, "vender_local": 2600, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" },
-    "3": { "nombre": "Maduro", "vida_util_dias": 3, "accion_tabla": "vender_local",
-           "destinos_permitidos": ["vender_local", "procesar"],
-           "precio_cop_kg": { "enviar_lejos": 2400, "vender_local": 2400, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" },
-    "4": { "nombre": "Muy maduro", "vida_util_dias": 1, "accion_tabla": "procesar",
-           "destinos_permitidos": ["procesar", "descartar"],
-           "precio_cop_kg": { "enviar_lejos": 0, "vender_local": 1000, "procesar": 1300, "descartar": 0 }, "fuente": "supuesto" }
+    "1": { "nombre": "Verde",      "vida_util_dias": 8, "vida_util_rango": [6, 10], "factor_precio": 0.95, "canal_preferido": "nacional_otra_ciudad", "fuente": "supuesto" },
+    "2": { "nombre": "Pintón",     "vida_util_dias": 5, "vida_util_rango": [4, 6],  "factor_precio": 1.0,  "canal_preferido": "mayorista",            "fuente": "supuesto" },
+    "3": { "nombre": "Maduro",     "vida_util_dias": 3, "vida_util_rango": [2, 4],  "factor_precio": 0.85, "canal_preferido": "plaza_mercado",        "fuente": "supuesto" },
+    "4": { "nombre": "Muy maduro", "vida_util_dias": 1, "vida_util_rango": [0, 1],  "factor_precio": 0.45, "canal_preferido": "industria_alimentos",  "fuente": "supuesto" }
+  },
+  "canales": {
+    "nacional_otra_ciudad": { "accion": "enviar_lejos", "nombre": "Camión a otra ciudad (Bogotá, Medellín)", "etapas": [1, 2], "transporte_dias": 2, "factor_precio": 1.1,  "fuente": "supuesto" },
+    "mayorista":            { "accion": "vender_local", "nombre": "Central mayorista del Valle",              "etapas": [1, 2, 3], "transporte_dias": 1, "factor_precio": 1.0, "fuente": "supuesto" },
+    "plaza_mercado":        { "accion": "vender_local", "nombre": "Plaza de mercado o galería", "etapas": [2, 3, 4], "transporte_dias": 0, "factor_precio": 0.9, "fuente": "supuesto" },
+    "industria_alimentos":  { "accion": "procesar",     "nombre": "Pulpa, panadería o heladería",              "etapas": [3, 4], "transporte_dias": 0, "factor_precio": 0.6,  "fuente": "supuesto" },
+    "banco_alimentos":      { "accion": "procesar",     "nombre": "Donación a banco de alimentos",             "etapas": [4],    "transporte_dias": 0, "factor_precio": 0.0,  "fuente": "supuesto" },
+    "compost_animal":       { "accion": "descartar",    "nombre": "Compost o alimento animal",                 "etapas": [4],    "transporte_dias": 0, "factor_precio": 0.0,  "fuente": "supuesto" }
   }
 }

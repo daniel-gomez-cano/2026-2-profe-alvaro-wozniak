@@ -1,27 +1,31 @@
-"""Capa de reglas (RF18): valida la decision del LLM y bloquea las absurdas."""
-from .tabla import CATALOGO, cargar, fila
+"""Capa de reglas (RF18): valida lo que propone el LLM y lo corrige si no cumple la tabla.
+(a) el transporte más el margen no puede superar la vida útil; (b) el canal debe recibir esa etapa;
+(c) solo valen acciones y canales del catálogo, y el canal debe corresponder a la acción."""
+from . import tabla as tb
 
 
-def aplicar(etapa: int, accion: str, valor: float, tabla: dict | None = None) -> dict:
-    """Devuelve la decision final. Si se corrige, conserva lo que habia propuesto el LLM."""
-    tabla = tabla or cargar()
-    f = fila(etapa, tabla)
-    precios = f["precio_cop_kg"]
+def por_defecto(etapa: int, t: dict | None = None) -> dict:
+    t = t or tb.cargar()
+    canal = tb.fila(etapa, t)["canal_preferido"]
+    if tb.motivo_bloqueo(etapa, canal, t):  # por si la tabla se edita mal
+        canal = tb.opciones(etapa, t)[0]["canal"]
+    return {"accion": t["canales"][canal]["accion"], "canal": canal}
+
+
+def aplicar(etapa: int, accion: str, canal: str, t: dict | None = None) -> dict:
+    """Devuelve {destino, canal, corregidaPorReglas, motivoCorreccion, decisionOriginal}."""
+    t = t or tb.cargar()
     motivo = None
-    if accion not in CATALOGO:
+    if accion not in tb.CATALOGO:
         motivo = "la acción no está en el catálogo"
-    elif accion not in f["destinos_permitidos"]:
-        motivo = f"el destino no cumple la calidad mínima de la etapa {etapa}"
-    elif tabla["transporte_dias"][accion] > f["vida_util_dias"]:
-        motivo = "el transporte dura más que la vida útil restante"
-
+    elif canal not in t["canales"]:
+        motivo = "el canal no está en el catálogo"
+    elif t["canales"][canal]["accion"] != accion:
+        motivo = "el canal no corresponde a la acción elegida"
+    else:
+        motivo = tb.motivo_bloqueo(etapa, canal, t)
     if motivo:
-        destino = f["accion_tabla"]
-        return {"destino": destino, "valorCopKg": precios[destino], "corregidaPorReglas": True,
-                "motivoCorreccion": motivo, "decisionOriginal": {"accion": accion, "valor_estimado_cop": valor}}
-    if not 0 <= valor <= max(precios.values()):
-        return {"destino": accion, "valorCopKg": precios[accion], "corregidaPorReglas": True,
-                "motivoCorreccion": "el valor estimado estaba fuera del rango de la tabla",
-                "decisionOriginal": {"accion": accion, "valor_estimado_cop": valor}}
-    return {"destino": accion, "valorCopKg": valor, "corregidaPorReglas": False,
-            "motivoCorreccion": None, "decisionOriginal": None}
+        d = por_defecto(etapa, t)
+        return {"destino": d["accion"], "canal": d["canal"], "corregidaPorReglas": True, "motivoCorreccion": motivo,
+                "decisionOriginal": {"accion": accion, "canal": canal}}
+    return {"destino": accion, "canal": canal, "corregidaPorReglas": False, "motivoCorreccion": None, "decisionOriginal": None}
