@@ -1,9 +1,9 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "fecha": "2026-12-07",
   "validado_por": null,
   "fecha_validacion": null,
-  "nota": "Los días, factores y canales son SUPUESTOS del equipo hasta que el cliente (Isabella Agudelo) y el bodeguero (Fenibal Botero) los validen (RF19). El precio base sí tiene fuente.",
+  "nota": "Los días, factores y canales son SUPUESTOS del equipo hasta que el cliente (Isabella Agudelo) y el bodeguero (Fenibal Botero) los validen (RF19). El precio base sí tiene fuente. Los nombres de las etapas son los de Archivos Varios/GUIA_ETIQUETADO.md (E1 verde, E2 verde con amarillo, E3 pintón, E4 maduro).",
   "precio_base_cop_kg": {
     "valor": 1900,
     "producto": "banano",
@@ -12,10 +12,10 @@
   },
   "margen_seguridad_dias": 1,
   "etapas": {
-    "1": { "nombre": "Verde",      "vida_util_dias": 8, "vida_util_rango": [6, 10], "factor_precio": 0.95, "canal_preferido": "nacional_otra_ciudad", "fuente": "supuesto" },
-    "2": { "nombre": "Pintón",     "vida_util_dias": 5, "vida_util_rango": [4, 6],  "factor_precio": 1.0,  "canal_preferido": "mayorista",            "fuente": "supuesto" },
-    "3": { "nombre": "Maduro",     "vida_util_dias": 3, "vida_util_rango": [2, 4],  "factor_precio": 0.85, "canal_preferido": "plaza_mercado",        "fuente": "supuesto" },
-    "4": { "nombre": "Muy maduro", "vida_util_dias": 1, "vida_util_rango": [0, 1],  "factor_precio": 0.45, "canal_preferido": "industria_alimentos",  "fuente": "supuesto" }
+    "1": { "nombre": "Verde",            "vida_util_dias": 8, "vida_util_rango": [6, 10], "factor_precio": 0.95, "canal_preferido": "nacional_otra_ciudad", "fuente": "supuesto" },
+    "2": { "nombre": "Verde con amarillo","vida_util_dias": 5, "vida_util_rango": [4, 6],  "factor_precio": 1.0,  "canal_preferido": "mayorista",            "fuente": "supuesto" },
+    "3": { "nombre": "Pintón",           "vida_util_dias": 3, "vida_util_rango": [2, 4],  "factor_precio": 0.85, "canal_preferido": "plaza_mercado",        "fuente": "supuesto" },
+    "4": { "nombre": "Maduro",           "vida_util_dias": 1, "vida_util_rango": [0, 1],  "factor_precio": 0.45, "canal_preferido": "industria_alimentos",  "fuente": "supuesto" }
   },
   "canales": {
     "nacional_otra_ciudad": { "accion": "enviar_lejos", "nombre": "Camión a otra ciudad (Bogotá, Medellín)", "etapas": [1, 2], "transporte_dias": 2, "factor_precio": 1.1,  "fuente": "supuesto" },

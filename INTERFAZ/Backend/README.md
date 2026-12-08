@@ -3,7 +3,7 @@
 Lee las lecturas del sensor (TimescaleDB, solo lectura), clasifica la etapa, decide el destino con el LLM y la capa de reglas, y responde el chat.
 
 ```
-lecturas (base o simuladas) → sesión → etapa E1–E4 → opciones permitidas (tabla + reglas) → LLM elige y justifica → reglas validan → interfaz
+lecturas (base o simuladas) → sesión → variables del modelo → etapa E1–E4 (Random Forest) → opciones permitidas (tabla + reglas) → LLM elige y justifica → reglas validan → interfaz
 ```
 
 ## 1. Probar en tu computador (Windows, PowerShell)
@@ -62,14 +62,17 @@ Pruebas sin LLM: `python -m pytest -q tests`.
 | POST | `/api/bananos/{id}/medir` | `{bananoId, listoEnSeg, simulada}` |
 | POST | `/api/chat` | `{bananoId, mensaje}` → `{respuesta}` |
 
-Campos nuevos de cada sesión (la interfaz ignora los que no conoce): `canal`, `canalNombre`, `vidaUtilRango`, `compradores`, `simulada`, `etapaReal`.
+Campos nuevos de cada sesión (la interfaz ignora los que no conoce): `canal`, `canalNombre`, `vidaUtilRango`, `compradores`, `simulada`, `etapaReal`, `clasificador`, `confianzaEtapa`, `probEtapas`, `variablesModelo`.
 
 ## 7. Cómo se arman los datos de la base
 - **Toma:** filas de `data` con el mismo `device_id` y `unix_time` que traen `tcs_r/g/b/c` y la variable de COV (`mq135_ratio`).
 - **Sesión:** tomas separadas por menos de `SESION_GAP_SEG` (600 s) y dentro de la misma ventana de `SESION_MAX_SEG` (300 s), porque la ESP32 envía cada 10 s sin pausa. Mínimo `MIN_TOMAS_SESION` (5).
 - **Banano:** los datos no traen su ID. Se asigna con el botón «Medir banano» o por fechas en `datos/bananos.json`. Sin nada de eso, cada dispositivo se muestra como un banano.
 - **Tiempo:** el receiver guarda milisegundos (`UNIX_TIME_UNIT=ms`, valor por defecto).
-- **Etapa:** provisional, por umbrales de tono H ajustados con el dataset (`app/etapas.py`; acierto exacto 0,57). Para el modelo entrenado, `MODELO_PATH`.
+- **Variables del modelo:** las mismas del cuaderno (`crear_features`): promedio y desviación de cromaticidad r y g, NGRDI, H (circular) y S, más `log(mq135_rs)`. En el dataset se calculan entre las 3 zonas del banano; en vivo, entre las tomas de la sesión (el operario gira el banano mientras se mide). Se calculan en SQL (`app/consultas.py`) y en `app/variables.py`.
+- **Etapa:** `datos/modelo_banano.joblib`, el Random Forest del cuaderno `PI2/Banano-iot/Modelado/Bananin.ipynb` (color + MQ; exactitud 0,58 y ±1 etapa 0,95 en validación agrupada por banano), exportado ejecutando el cuaderno sin cambios. Devuelve la etapa (1 a 4) y su probabilidad. Si una sesión no trae las variables, se usan umbrales de tono H (provisionales). `MODELO_PATH=ninguno` fuerza los umbrales.
+- **Nombres de las etapas:** los de `Archivos Varios/GUIA_ETIQUETADO.md`: E1 verde, E2 verde con amarillo, E3 pintón, E4 maduro.
+- **Pendiente (KAN-51):** comprobar con 3 bananos de etapa conocida que las variables en vivo caen en el rango del dataset.
 
 ## 8. Despliegue en la EC2
 Ver `INTERFAZ/README.md`. En el servidor usa `.env.servidor.example` (con `GEMINI_API_KEY`).

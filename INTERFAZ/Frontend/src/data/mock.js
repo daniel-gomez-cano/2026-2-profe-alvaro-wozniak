@@ -1,7 +1,8 @@
 // DATOS DE DEMOSTRACIÓN. Ningún valor es una medición real.
 // La forma de cada objeto es el contrato que debe respetar el backend.
 
-export const ETAPAS = { 1: 'Verde', 2: 'Pintón', 3: 'Maduro', 4: 'Muy maduro' }
+// Nombres de la guía de etiquetado (Archivos Varios/GUIA_ETIQUETADO.md)
+export const ETAPAS = { 1: 'Verde', 2: 'Verde con amarillo', 3: 'Pintón', 4: 'Maduro' }
 export const DESTINOS = {
   enviar_lejos: 'Enviar lejos',
   vender_local: 'Vender local',

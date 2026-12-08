@@ -37,7 +37,11 @@ export default function Inicio({ sesiones }) {
             <p className="eyebrow">Etapa de maduración</p>
             <p className="cifra"><Contador valor={s.etapa} prefijo="E" /></p>
             <div className="etapas">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= s.etapa ? 'llena' : ''} style={{ transitionDelay: `${n * 180}ms` }} />)}</div>
-            {s.etapaReal != null && <p className="muted">Etiqueta humana del dataset: E{s.etapaReal}</p>}
+            <p className="muted">
+              {s.clasificador === 'modelo' ? `Modelo Random Forest · confianza ${Math.round(s.confianzaEtapa * 100)} %`
+                : s.clasificador === 'umbrales' ? 'Umbrales de color (provisional)' : ''}
+              {s.etapaReal != null && <><br />Etiqueta humana del dataset: E{s.etapaReal}</>}
+            </p>
           </Reveal>
           <Reveal className="card" retraso={120}>
             <p className="eyebrow">Vida útil restante</p>

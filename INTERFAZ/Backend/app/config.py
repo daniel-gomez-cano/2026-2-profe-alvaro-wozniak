@@ -50,6 +50,7 @@ class Settings:
     anthropic_api_key: str = _e("ANTHROPIC_API_KEY")
     anthropic_modelo: str = _e("LLM_MODEL", "claude-haiku-5-5")
 
+    # Vacío = datos/modelo_banano.joblib si existe; "ninguno" = umbrales de tono
     modelo_path: str = _e("MODELO_PATH")
     estado_dir: Path = Path(_e("ESTADO_DIR", str(RAIZ / "estado")))
     tabla_path: Path = Path(_e("TABLA_PATH", str(RAIZ / "datos" / "tabla_contexto.json")))

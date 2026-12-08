@@ -160,3 +160,13 @@ def test_llm_reintenta_si_el_proveedor_esta_saturado(monkeypatch):
         llm.llamar("decision", "s", "u"); assert False
     except ValueError:
         pass
+
+
+def test_clasificador_modelo_y_variables_como_el_cuaderno():
+    from app import simulador, variables
+    v = variables.de_zonas([{"R": .3, "G": .2, "B": .1, "H": 350.0, "S": .5}, {"R": .2, "G": .3, "B": .1, "H": 60.0, "S": .6}], 50.0)
+    assert round(v["r_prom"], 3) == round((.5 + 1 / 3) / 2, 3) and v["H_prom"] == 25.0   # 350° pasa a -10°
+    g = next(iter(simulador.grupos().values()))
+    r = etapas.clasificar({"variablesModelo": g["variables"], "h": 50})
+    assert r["clasificador"] == "modelo" and 1 <= r["etapa"] <= 4 and abs(sum(r["probEtapas"].values()) - 1) < 0.02
+    assert etapas.clasificar({"variablesModelo": None, "h": 60})["clasificador"] == "umbrales"

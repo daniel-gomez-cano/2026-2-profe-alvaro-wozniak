@@ -48,7 +48,7 @@ def _cargar() -> dict[str, list[dict]]:
         for banano in list(datos):
             datos[banano] = datos[banano][-settings.max_sesiones:]
             for s in datos[banano]:
-                s["etapa"] = etapas.clasificar(s)
+                s.update(etapas.clasificar(s))
         _cache.update(t=time.time(), datos=datos)
         return datos
 

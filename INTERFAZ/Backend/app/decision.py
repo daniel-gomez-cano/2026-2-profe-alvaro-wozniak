@@ -29,11 +29,11 @@ class Salida(BaseModel):
 
 SYSTEM = (
     "Eres el módulo de decisión de Bananín, un sistema que ayuda a una bodega de banano del Valle del Cauca (Colombia) "
-    "a decidir el destino de cada banano. Recibes la etapa de maduración (1 verde a 4 muy maduro), los días de vida útil "
+    "a decidir el destino de cada banano. Recibes la etapa de maduración (E1 verde, E2 verde con amarillo, E3 pintón, E4 maduro), los días de vida útil "
     "que le quedan (salen de una tabla: no los cambies), un índice relativo de gases (COV, solo contexto, no es un "
     "diagnóstico) y una lista CERRADA de opciones permitidas, cada una con su valor estimado y compradores. "
     "Elige UNA opción de la lista, la que mejor aproveche el banano antes de que se dañe. "
-    "En etapa 4 (muy maduro) prefiere procesar, salvo que el índice de COV sea menor que 2,5 y quede al menos 1 día. "
+    "En etapa 4 (maduro) prefiere procesar, salvo que el índice de COV sea menor que 2,5 y quede al menos 1 día. "
     "Escribe la justificación en español sencillo para un bodeguero, máximo 300 caracteres: menciona la etapa, los días "
     "y por qué ese canal conviene. No inventes empresas, precios ni días. "
     'Responde SOLO con un JSON: {"accion": "...", "canal": "...", "justificacion": "...", "confianza": 0.0}'
@@ -52,6 +52,7 @@ def _prompt(s: dict) -> str:
             "compradores": [c["nombre"] for c in tabla.compradores(o["canal"])]} for o in tabla.opciones(s["etapa"])]
     return json.dumps({"etapa": s["etapa"], "nombre_etapa": f["nombre"], "vida_util_dias": f["vida_util_dias"],
                        "vida_util_rango_dias": f["vida_util_rango"], "indice_cov": s.get("covIndice"),
+                       "confianza_del_clasificador": s.get("confianzaEtapa"), "probabilidad_por_etapa": s.get("probEtapas"),
                        "opciones_permitidas": ops}, ensure_ascii=False)
 
 
