@@ -1,9 +1,10 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "fecha": "2026-12-07",
-  "validado_por": null,
-  "fecha_validacion": null,
-  "nota": "Los días, factores y canales son SUPUESTOS del equipo hasta que el cliente (Isabella Agudelo) y el bodeguero (Fenibal Botero) los validen (RF19). El precio base sí tiene fuente. Los nombres de las etapas son los de Archivos Varios/GUIA_ETIQUETADO.md (E1 verde, E2 verde con amarillo, E3 pintón, E4 maduro).",
+  "validado_por": "Isabella Agudelo (cliente) y Fenibal Botero (bodeguero)",
+  "fecha_validacion": "2026-12-09",
+  "evidencia_validacion": "INTERFAZ/Backend/evidencias/validacion/ (capturas de WhatsApp del 9-dic: ambos responden de acuerdo, sin correcciones)",
+  "nota": "Los días, factores y canales los propuso el equipo y los validaron sin correcciones el cliente (Isabella Agudelo) y el bodeguero (Fenibal Botero) el 9-dic-2026 (RF19). Por eso conservan fuente \"supuesto\": son criterio experto validado, no datos medidos. El precio base sí tiene fuente. Los nombres de las etapas son los de Archivos Varios/GUIA_ETIQUETADO.md (E1 verde, E2 verde con amarillo, E3 pintón, E4 maduro).",
   "precio_base_cop_kg": {
     "valor": 1900,
     "producto": "banano",

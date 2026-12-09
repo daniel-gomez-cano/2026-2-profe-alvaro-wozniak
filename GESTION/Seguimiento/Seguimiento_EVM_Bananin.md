@@ -1,14 +1,30 @@
 # Bananin — Seguimiento semanal con EVM (valor ganado)
 
-> **Corte de este reporte: 5-dic-2026, con la línea base v2 (CR-02) desde hoy.** Los cortes del 1-nov al 4-dic se conservan tal como se calcularon con la línea base v1. Seguimiento semana a semana desde el inicio de la ejecución (26-oct-2026). Proyecto IoT de clasificación de maduración de banano (ESP32-S3 + TCS34725 + MQ-135) · Gestión de Proyectos de Software · Univalle · Equipo: Daniel Gómez Cano (gerente), Santiago Avalo Monsalve, Edward Pinto Granados, Santiago Useche Tascón, John Sebastián Londoño y Jorman Botero.
+> **Corte de este reporte: 9-dic-2026 (cierre del sprint 3), con la línea base v2 (CR-02).** Los cortes del 1-nov al 4-dic se conservan tal como se calcularon con la línea base v1, y el del 5-dic tal como se publicó. Seguimiento semana a semana desde el inicio de la ejecución (26-oct-2026). Proyecto IoT de clasificación de maduración de banano (ESP32-S3 + TCS34725 + MQ-135) · Gestión de Proyectos de Software · Univalle · Equipo: Daniel Gómez Cano (gerente), Santiago Avalo Monsalve, Edward Pinto Granados, Santiago Useche Tascón, John Sebastián Londoño y Jorman Botero.
 
 | Dato | Valor |
 |---|---|
 | Unidad de medida | **Horas-persona (h)** para PV, EV, AC y BAC |
 | **BAC** | **215 h** con la línea base v1 (cortes S1 a S6, hasta el 4-dic) · **249 h** con la línea base v2 (desde el 5-dic, CR-02, §9) |
 | Regla de avance | **0/100**: una actividad aporta EV solo cuando está terminada **y aceptada** |
-| Cortes reportados | S1 (1-nov) · S2 (8-nov) · S3 (15-nov) · S4 (22-nov) · S5 (29-nov) · S6 parcial (2-dic) · S6 al 4-dic · **S6c al 5-dic con la v2** · proyección al 9-dic (cierre del sprint, §9.5) |
-| Cálculo reproducible | `GESTION/Seguimiento/evm/calcular_evm.py` con los datos de `GESTION/Seguimiento/evm/datos/` |
+| Cortes reportados | S1 (1-nov) · S2 (8-nov) · S3 (15-nov) · S4 (22-nov) · S5 (29-nov) · S6 parcial (2-dic) · S6 al 4-dic · S6c al 5-dic con la v2 · **S6 cierre (6-dic) y S7 parcial (9-dic) con la v2 y AC real (§10)** |
+| Cálculo reproducible | `evm/calcular_evm.py` (v1), `evm/evm_v2.py` (v2) y `evm/evm_corte_9dic.py` (cortes del 6 y 9-dic), con los datos de `GESTION/Seguimiento/evm/datos/` |
+
+## Actualización 9-dic: corte S7, cierre del sprint 3 (línea base v2)
+
+Este es el primer corte con **todas las horas registradas**: las del 3 al 9-dic se anotaron por persona y por día en Jira (KAN-60), así que el AC ya no es una cota. El detalle completo está en §10.
+
+| Indicador (línea base v2, BAC 249 h) | S6 cierre (6-dic) | S7 parcial (9-dic) | Semáforo al 9-dic |
+|---|---:|---:|:--:|
+| PV | 158,1 h | 225,6 h | — |
+| EV (regla 0/100) | 141,0 h | **221,0 h** | — |
+| AC (real) | 217,0 h | **237,7 h** | — |
+| SPI = EV / PV | 0,89 🟡 | **0,98** | 🟢 |
+| CPI = EV / AC | 0,65 🔴 | **0,93** | 🟡 |
+| EAC = BAC / CPI | 383 h | **268 h** (+7,6 % sobre el BAC) | — |
+| TCPI = (BAC − EV) / (BAC − AC) | 3,38 🔴 | 2,48 | 🔴 |
+
+**Lectura:** en el sprint 3 (6–9 dic) se aceptaron 8 actividades (+116 h de EV): el dataset (A07) y la nube (A19) con el CR-02; el chat (A15); y la decisión con LLM y reglas (A11), el clasificador con paridad en vivo (A12), el backend (A20) y la prueba de punta a punta con el sensor real (A21). A esto se suma la guía de etiquetado validada por el bodeguero (A05). **El cronograma queda prácticamente al día (SPI 0,98 🟢) y el costo pasa de rojo a ámbar (CPI 0,93 🟡).** Lo que no se recupera es el sobrecosto de noviembre: con 237,7 h gastadas ya no se puede cerrar dentro de las 249 h (TCPI 2,48 🔴). El pronóstico honesto es un **EAC de ≈ 268 h**: unas 19 h por encima del BAC v2 y 53 h por encima del BAC v1. Quedan 28 h de valor por ganar (A04, A16, A17 y A18) hasta el 16-dic.
 
 ## Actualización 5-dic: replanificación con la línea base v2 (CR-02)
 
@@ -192,6 +208,8 @@ PV repartido linealmente por día calendario entre el inicio y el fin de cada ac
 ## 3. Curva S (PV, EV y AC acumulados)
 
 ### 3.1 Tabla de la curva S
+
+> Esta sección es la curva S con la línea base v1 (hasta el 4-dic). La curva actualizada al 9-dic, con la línea base v2 y el AC real día a día, está en **§10.4**.
 
 | Semana | Corte | PV sem. (h) | **PV acum. (h)** | EV sem. (h) | **EV acum. (h)** | AC sem. (h) | **AC acum. (h)** |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -445,7 +463,7 @@ Los cortes S1 a S6 (hasta el 4-dic) se calcularon con la v1.0 y no se modifican.
 
 ## 7. Reporte ejecutivo final del seguimiento
 
-Cierre del seguimiento a la fecha de entrega (4-dic-2026). Se actualiza con el corte del 16-dic.
+Cierre del seguimiento actualizado al **9-dic-2026** (fin del sprint 3). Se actualiza con el corte final del 16-dic.
 
 ### 7.1 Evolución de SPI y CPI semana a semana
 
@@ -459,10 +477,16 @@ Cierre del seguimiento a la fecha de entrega (4-dic-2026). Se actualiza con el c
 | S6 parcial (2-dic) | 150,0 | 22,0 | 189,0 | 0,15 | 0,12 | 🔴 | 🔴 | Sube A06; el AC ya consume casi todo el BAC sin cubrir ML, LLM ni dashboard. |
 | S6 cierre 4-dic (4-dic) | 160,3 | 105,0 | ≥ 189,0† | 0,65 | ≤ 0,56† | 🔴 | 🔴 | Salto de EV (+83 h) con el envío por MQTT (A03), el informe de concordancia (A08), el modelo (A09–A10) y la interfaz (A13–A14): SPI y CPI mejoran, siguen en rojo; el CPI es una cota superior hasta registrar las horas del 3 y 4-dic. |
 | S6c 5-dic, **línea base v2** | 141,0 | 131,0 | ≥ 189,0† | 0,93 | ≤ 0,69† | 🟡 | 🔴 | Replanificación CR-02 (§9). El SPI pasa a ámbar porque el plan ahora refleja el trabajo real y el dataset (A07) se acepta con el cambio de alcance. El costo sigue en rojo. |
+| **S6 cierre 6-dic**, v2 | 158,1 | 141,0 | 217,0 | 0,89 | 0,65 | 🟡 | 🔴 | Se mezclan el CR-02 (A07) y la evidencia de la nube (A19). Primer corte con AC real completo: el CPI muestra el costo hundido de noviembre. |
+| **S7 parcial 9-dic**, v2 | 225,6 | 221,0 | 237,7 | **0,98** | **0,93** | 🟢 | 🟡 | El sprint se completa: A15 (7-dic), A11, A12, A20, A21 y A05 (9-dic). Primer corte en verde y primer CPI fuera del rojo. |
 
 † El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas.
 
-**Tendencia:** SPI y CPI estuvieron en rojo en todos los cortes. El SPI subió de 0 a un máximo provisional en S4, volvió a caer en S5 porque el plan siguió avanzando (de 100,7 a 142,3 h) mientras el EV quedó plano, y **mejora con el salto del 4-dic**, de 0,15 a 0,65. El CPI fue 0,05 en S3, 0,16 en S4, 0,12 en S5, 0,12 en S6 parcial, 0,56 en S6 cierre 4-dic; durante cinco semanas la causa común fue que las horas trabajadas no llegaban a ser entregables aceptados, y el 4-dic empezaron a convertirse (el CPI del 4-dic es una cota superior mientras no se registren las horas del 3 y 4-dic).
+**Corrección del † con las horas ya registradas (los cortes no se recalculan):** con las horas del 3 al 5-dic (KAN-60), el AC real fue 204,5 h al 4-dic y 211,0 h al 5-dic. Con esos valores, el CPI del 4-dic habría sido 105 / 204,5 = 0,51 y el del 5-dic 131 / 211 = 0,62, los dos en rojo como ya se reportó.
+
+**Tendencia con la línea base v2:** el SPI pasó de 0,89 🟡 el 6-dic a **0,98 🟢** el 9-dic, y el CPI de 0,65 🔴 a **0,93 🟡**. Es la primera vez en el proyecto que un corte sale en verde. La causa es que el sprint se organizó en tareas pequeñas con criterio de aceptación (etiquetas `evm-Axx` en Jira) y PR revisados el mismo día.
+
+**Tendencia con la línea base v1 (S1 a S6):** SPI y CPI estuvieron en rojo en todos los cortes. El SPI subió de 0 a un máximo provisional en S4, volvió a caer en S5 porque el plan siguió avanzando (de 100,7 a 142,3 h) mientras el EV quedó plano, y **mejora con el salto del 4-dic**, de 0,15 a 0,65. El CPI fue 0,05 en S3, 0,16 en S4, 0,12 en S5, 0,12 en S6 parcial, 0,56 en S6 cierre 4-dic; durante cinco semanas la causa común fue que las horas trabajadas no llegaban a ser entregables aceptados, y el 4-dic empezaron a convertirse (el CPI del 4-dic es una cota superior mientras no se registren las horas del 3 y 4-dic).
 
 ### 7.2 EAC final frente al BAC
 
@@ -472,6 +496,15 @@ Cierre del seguimiento a la fecha de entrega (4-dic-2026). Se actualiza con el c
 | EAC₂ (sobrecosto puntual) | AC + (BAC − EV) | 189,0 + (215 − 105,0) | ≥ 299† | ≤ −84† | Cota baja: lo que falta se hace tal como se planeó. |
 
 **EAC final comparado con el BAC:** en el mejor caso (EAC₂) el proyecto costaría **al menos 299 h frente a un BAC de 215 h** (39 % por encima). Esto no es alcanzable en el tiempo que queda: el cuello de botella es la capacidad (61 h hasta el 16-dic), no el presupuesto. Por eso el pronóstico realista es **cumplir solo la ruta crítica recortada** (CA-2) y reportar el resto como alcance no entregado. TCPI ≥ 4,23† 🔴: se exigiría una eficiencia de al menos 4,23 veces la planeada para cerrar en el BAC; con un TCPI mayor que 1,2 se considera casi imposible.
+
+**EAC al 9-dic con la línea base v2:**
+
+| Método | Fórmula | Cálculo | EAC (h) | VAC = BAC − EAC (h) |
+|---|---|---|---:|---:|
+| EAC₁ (tendencia de eficiencia) | BAC / CPI | 249 / 0,930 | 267,8 | −18,8 |
+| EAC₂ (sobrecosto puntual) | AC + (BAC − EV) | 237,7 + (249 − 221) | 265,7 | −16,7 |
+
+Los dos métodos coinciden en **≈ 266–268 h**: el proyecto terminará unas 17–19 h (7–8 %) por encima del BAC v2 y unas 51–53 h (24–25 %) por encima del BAC v1 de 215 h. Este EAC reemplaza al de ≥ 299–387 h del 4-dic, porque el ritmo del sprint 3 fue mucho más eficiente. El TCPI frente al BAC es 2,48 🔴, así que cerrar en 249 h ya no es posible. Frente al EAC, el TCPI es 28 / 30,1 = 0,93, que sí es alcanzable si el equipo mantiene la eficiencia del sprint.
 
 ### 7.3 Lecciones aprendidas del seguimiento con EVM
 
@@ -483,6 +516,10 @@ Cierre del seguimiento a la fecha de entrega (4-dic-2026). Se actualiza con el c
 6. **Las horas de las dos primeras semanas (49 h) no produjeron ninguna actividad aceptada.** No estaba definido qué debía quedar terminado y aceptado cada semana. *Para la próxima:* cada semana se acuerda qué actividades deben quedar cerradas, con su criterio de aceptación a la vista.
 7. **El SPI es una alarma temprana solo si se mide cada semana.** El semáforo en rojo desde S1 habría activado el disparador de R-08 (SPI < 0,90) desde el 1-nov y adelantado el plan de recorte más de un mes.
 8. **Integrar el valor al final distorsiona el seguimiento semanal.** El modelo, la interfaz, el envío por MQTT y el informe de concordancia (83 h) solo llegaron a `main` el 4-dic, así que los cortes de S1 a S6 parcial no los veían. *Para la próxima:* integrar en `main` por incrementos pequeños cada semana, para que el EV refleje el avance real a tiempo.
+9. **Registrar las horas por día hizo real el CPI.** Hasta el 4-dic el AC era una cota (†) porque las horas se recordaban por semana. Desde el 3-dic cada persona anota sus horas por día en KAN-60, y el corte del 9-dic es el primero sin †. *Para la próxima:* registro diario desde el primer día (CA-1 y CA-8).
+10. **Las validaciones de expertos se pidieron tarde.** La guía de etiquetado (A05) y la tabla de contexto (RF19) dependían solo de un mensaje al bodeguero y al cliente, que respondieron en minutos el 9-dic. La guía debía validarse antes de etiquetar. *Para la próxima:* pedir las validaciones externas al inicio, porque son baratas y desbloquean EV.
+11. **La evidencia de aceptación también es trabajo.** El backend (A20) y la prueba de punta a punta (A21) funcionaban desde el 7–8 dic, pero solo cuentan desde el 9-dic, cuando las capturas y la prueba de paridad llegaron a `main` (PR #29). *Para la próxima:* definir en cada criterio de aceptación qué evidencia se sube (captura, CSV o informe) y subirla en el mismo PR del código.
+12. **El CPI acumulado arrastra el pasado; el CPI semanal engaña.** En la semana 6–9 dic se ganaron 116 h de EV con 26,7 h registradas (CPI semanal 4,34), porque se aceptó trabajo hecho en semanas anteriores (dataset y nube). Por eso el indicador que se reporta es el acumulado (0,93), y el semanal solo se usa para ver la tendencia.
 
 ---
 
@@ -501,6 +538,11 @@ Cada integrante reportó sus horas aproximadas dedicadas al proyecto (sin contar
 | S5 | 6 de 6 | 43,0 | 156,0 |
 | S6 parcial | 6 de 6 | 33,0 | 189,0 |
 | S6 cierre 4-dic | 0 de 6 | sin registrar | ≥ 189,0† |
+| 3 al 5-dic (KAN-60) | 6 de 6 | 22,0 | 211,0 |
+| S6 cierre (6-dic, KAN-60) | 6 de 6 | 6,0 | 217,0 |
+| S7 parcial (7 al 9-dic, KAN-60) | 6 de 6 | 20,7 | **237,7** |
+
+Desde el 3-dic las horas se registran **por persona y por día** en los comentarios de la tarea KAN-60 de Jira. Están copiadas en `evm/datos/horas_reales_v2.csv` (detalle en §10.2).
 
 
 † El AC de este corte incluye solo las horas reportadas en KAN-31 hasta el 2-dic: las horas trabajadas el 3 y 4-dic (entre ellas las de los PR #16 a #20) todavía no se han registrado. El AC real es mayor, así que el CPI real es menor que el mostrado y el EAC, el ETC, el VAC y el TCPI son provisionales. El SPI no depende de las horas. Las horas del 3 y 4-dic se agregan como filas `persona,S6B,horas` en `evm/datos/horas_reales.csv` y el script recalcula el corte.
@@ -626,3 +668,124 @@ Los tres escenarios suponen A07 y A19 ya aceptadas (141 h). A04 (7 días) termin
 - `evm/evm_v2.py` calcula todo lo de esta sección y genera `evm/resultados_v2.json` y la curva.
 - `evm/datos/linea_base_v2.csv` tiene la línea base v2 por actividad.
 - Para el corte real del 9-dic hacen falta: las horas del 3 al 9-dic por persona (KAN-60) y la fecha de fusión de cada PR que acepte una actividad.
+
+---
+
+## 10. Cortes S6 cierre (6-dic) y S7 parcial (9-dic) con la línea base v2
+
+Línea base v2 (CR-02, §9): BAC = **249 h**. Regla 0/100: una actividad suma sus horas al EV el día en que se mezcla en `main` el PR con su evidencia de aceptación. Semáforo y fórmulas: los de §4. Todo sale de `evm/evm_corte_9dic.py` (`evm/resultados_9dic.json`).
+
+### 10.1 Actividades aceptadas desde el 5-dic
+
+| ID | Actividad | Horas | Aceptada | Evidencia (criterio del cronograma v2) |
+|---|---|---:|---|---|
+| A07 | Captura de 54 bananos y consolidación del dataset (CR-01) | 26 | 6-dic | PR #25 aprueba el CR-02, que reconoce el dataset de 54 bananos con doble etiquetado |
+| A19 | Despliegue en AWS del receptor y TimescaleDB | 10 | 6-dic | PR #22 y #24: `PI2/informe_nube.md` (compose sin secretos, 10 variables cada 10 s, base cerrada, rol de solo lectura) |
+| A15 | Chat con datos almacenados (LLM) | 20 | 7-dic | PR #27: `POST /api/chat`; RF29 con 10 de 10 preguntas sin inventar datos (`INTERFAZ/Backend/evidencias/resultados/resumen.md`) |
+| A12 | Clasificador exportado, paridad en vivo y opciones de venta | 10 | 9-dic | PR #28 (modelo en el backend) y PR #29: paridad con bananos reales, los 3 a ±1 etapa en su primera medición (`paridad.csv`, KAN-51) |
+| A20 | Backend `bananin-api` y botón «Medir banano» | 16 | 9-dic | PR #23 y #27 (código); PR #29: capturas de la interfaz con datos reales de la TimescaleDB |
+| A21 | Despliegue de la API y prueba de punta a punta | 8 | 9-dic | PR #29: banano real medido de la ESP32 al dashboard y al chat (8-dic). La API corre por túnel SSH (plan B, CA-11); HTTPS en la EC2 queda opcional (KAN-47) |
+| A11 | Tabla de contexto, compradores, reglas y decisión con LLM | 20 | 9-dic | PR #27 (RF15–RF18; RNF05 18/18 iguales; RNF07 10/12 escenarios) y validación RF19 del cliente y del bodeguero (`INTERFAZ/Backend/evidencias/validacion/`), en el PR de este corte |
+| A05 | Confirmación del bodeguero de la guía de etiquetado | 6 | 9-dic | Mensaje escrito de Fenibal Botero, sin cambios, y `GUIA_ETIQUETADO.md` v1.0, en el PR de este corte |
+| | **Total aceptado del 6 al 9-dic** | **116** | | |
+
+Siguen sin aceptar **A04** (prueba de 7 días en la nube, termina el 12-dic), **A16** (pruebas de aceptación), **A17** (README y evidencias) y **A18** (demo del 16-dic): **28 h**.
+
+### 10.2 Horas reales del 3 al 9-dic (AC)
+
+Registradas por cada integrante en KAN-60 (`evm/datos/horas_reales_v2.csv`).
+
+| Persona | 3 | 4 | 5 | 6 | 7 | 8 | 9 | Total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Daniel Gómez | 1,5 | 2 | 1 | 2 | 2 | 2,5 | 3 | 14,0 |
+| Santiago Avalo | 2 | 1,5 | 1,5 | 0 | 1 | 1 | 1,5 | 8,5 |
+| Edward Pinto | 1,5 | 2 | 1 | 0 | 0,5 | 2 | 1,2 | 8,2 |
+| Santiago Useche | 0 | 2 | 1 | 2 | 1 | 0 | 1 | 7,0 |
+| John Londoño | 0,5 | 1 | 1 | 2 | 1 | 1 | 0 | 6,5 |
+| Jorman Botero | 0,5 | 1 | 1 | 0 | 1 | 1 | 0 | 4,5 |
+| **Equipo** | 6,0 | 9,5 | 6,5 | 6,0 | 6,5 | 7,5 | 6,7 | **48,7** |
+
+AC acumulado = 189,0 h (hasta el 2-dic, §8.1) + 48,7 h = **237,7 h** al 9-dic. Al 6-dic era 189,0 + 28,0 = **217,0 h**.
+
+### 10.3 Indicadores con fórmulas
+
+**Corte S6 cierre — 6-dic-2026**
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | suma de la línea base v2 | — | 249 h | — |
+| PV | Σ % planeado × horas | §9.3 | 158,1 h | — |
+| EV | Σ horas aceptadas | 105 + 26 (A07) + 10 (A19) | 141,0 h | — |
+| AC | horas reales acumuladas | 189,0 + 28,0 (3 al 6-dic) | 217,0 h | — |
+| SV | EV − PV | 141,0 − 158,1 | −17,1 h | 🟡 |
+| CV | EV − AC | 141,0 − 217,0 | −76,0 h | 🔴 |
+| SPI | EV / PV | 141,0 / 158,1 | **0,89** | 🟡 |
+| CPI | EV / AC | 141,0 / 217,0 | **0,65** | 🔴 |
+| EAC | BAC / CPI | 249 / 0,650 | 383,2 h | — |
+| ETC | EAC − AC | 383,2 − 217,0 | 166,2 h | — |
+| VAC | BAC − EAC | 249 − 383,2 | −134,2 h | 🔴 |
+| TCPI | (BAC − EV) / (BAC − AC) | (249 − 141) / (249 − 217) | 3,38 | 🔴 |
+
+Referencia: EAC₂ = 217,0 + (249 − 141) = 325,0 h.
+
+- **Causa concreta:** el 6-dic solo se habían mezclado el CR-02 (A07) y la evidencia de la nube (A19). A11, A12 y A20 estaban en curso, con fecha planeada del 8 o el 9-dic, pero el PV ya contaba la parte proporcional de sus días. El CPI en rojo es costo hundido de noviembre: 189 h gastadas antes del 2-dic contra 105 h aceptadas al 4-dic.
+- **Clasificación:** SPI 0,89 🟡 y CPI 0,65 🔴, los dos < 0,90 → se exige acción.
+- **Acciones aplicadas:** CA-8 (registro diario de horas en KAN-60), CA-9 (PR pequeños revisados en < 24 h), CA-10 (alcance congelado en A04–A21) y CA-11 (plan B por túnel SSH para no depender del HTTPS). Ver §9.6.
+- **Responsable / fecha:** Daniel Gómez · 6 al 9-dic.
+
+**Corte S7 parcial — 9-dic-2026 (cierre del sprint 3)**
+
+| Indicador | Fórmula | Cálculo | Valor | Semáforo |
+|---|---|---|---:|:--:|
+| BAC | suma de la línea base v2 | — | 249 h | — |
+| PV | Σ % planeado × horas | §9.3 | 225,6 h | — |
+| EV | Σ horas aceptadas | 141 + 20 (A15) + 10 (A12) + 16 (A20) + 8 (A21) + 20 (A11) + 6 (A05) | **221,0 h** | — |
+| AC | horas reales acumuladas | 189,0 + 48,7 (3 al 9-dic) | **237,7 h** | — |
+| SV | EV − PV | 221,0 − 225,6 | −4,6 h | 🟢 |
+| CV | EV − AC | 221,0 − 237,7 | −16,7 h | 🟡 |
+| SPI | EV / PV | 221,0 / 225,6 | **0,98** | 🟢 |
+| CPI | EV / AC | 221,0 / 237,7 | **0,93** | 🟡 |
+| EAC | BAC / CPI | 249 / 0,930 | 267,8 h | — |
+| ETC | EAC − AC | 267,8 − 237,7 | 30,1 h | — |
+| VAC | BAC − EAC | 249 − 267,8 | −18,8 h | 🟡 |
+| TCPI | (BAC − EV) / (BAC − AC) | (249 − 221) / (249 − 237,7) | 2,48 | 🔴 |
+
+Referencias: EAC₂ = 237,7 + (249 − 221) = 265,7 h · TCPI frente al EAC = (249 − 221) / (267,8 − 237,7) = 0,93.
+
+- **Causa concreta:** el sprint se completó. El 7-dic entró el chat (PR #27). El 9-dic se mezcló el PR #29, con la prueba real de punta a punta del 8-dic y la paridad del sensor: acepta A12, A20 y A21. Ese mismo día llegaron las validaciones escritas del cliente y del bodeguero, que aceptan A11 y A05. El SV de −4,6 h es A04: la prueba de 7 días sigue corriendo hasta el 12-dic y ya acumula PV. El CV de −16,7 h es el sobrecosto heredado de noviembre: en el sprint se gastaron 26,7 h para 116 h de valor, pero ese valor se había producido en parte en semanas anteriores (lección 12).
+- **Clasificación:** SPI 0,98 🟢 · CPI 0,93 🟡. Ninguno es < 0,90, pero el **TCPI de 2,48 🔴** indica que el BAC de 249 h ya no se puede cumplir.
+- **Acciones correctivas (por el TCPI en rojo y para proteger el cierre):**
+
+| # | Acción | Responsable | Cuándo | Indicador |
+|---|---|---|---|---|
+| CA-12 | Adoptar el **EAC de ≈ 268 h** como pronóstico oficial e informarlo al docente en la sustentación, en lugar de prometer el BAC | Daniel Gómez | 9-dic | VAC, EAC |
+| CA-13 | Tope de **30 h** de equipo para A04, A16, A17 y A18 (= ETC), con registro diario en KAN-60. Si el 13-dic se llevan más de 20 h, se recorta A17 a lo mínimo del README | Daniel Gómez / Jorman Botero | 10 al 16-dic | CPI, TCPI frente al EAC |
+| CA-14 | Repetir la medición de 3 bananos con el procedimiento de 3 zonas (20 s por zona) como **prueba de aceptación** de A16 y ensayo de la demo, reutilizando `evidencias/paridad.py` | Santiago Avalo / Daniel Gómez | 10 al 12-dic | EV de A16 |
+| CA-15 | No entra trabajo fuera de A04–A18: el despliegue con HTTPS en la EC2 (KAN-47) y el modelo de banano podrido (PR #26) quedan como opcionales, salvo que entren con un CR | Daniel Gómez | 10 al 16-dic | Evita más sobrecosto |
+
+### 10.4 Curva S actualizada
+
+![Curva S al 9-dic con línea base v1 y v2](evm/curva_S_Bananin_9dic.png)
+
+| Fecha | PV v2 acum. (h) | EV acum. (h) | AC acum. (h) |
+|---|---:|---:|---:|
+| 4-dic (v1) | 160,3 | 105,0 | 204,5 |
+| 5-dic | 141,0 | 105,0 | 211,0 |
+| 6-dic | 158,1 | 141,0 | 217,0 |
+| 7-dic | 175,3 | 161,0 | 223,5 |
+| 8-dic | 206,4 | 161,0 | 231,0 |
+| **9-dic** | **225,6** | **221,0** | **237,7** |
+| 16-dic (plan) | 249,0 | — | — |
+
+El corte S6c (§9.4) usó un EV de 131 h al 5-dic, suponiendo que el CR-02 se aprobaba ese día. El PR #25 se mezcló el 6-dic, así que en esta serie real el valor de A07 aparece el 6-dic. El AC del 4 y el 5-dic ya incluye las horas registradas después en KAN-60.
+
+**Interpretación de las tres líneas:**
+- **PV (azul):** con la v2 sube rápido del 6 al 9-dic, porque ahí se concentró la integración (backend, LLM, chat y prueba de punta a punta). Del 10 al 16-dic casi se aplana: solo quedan 28 h de pruebas, documentación y demo.
+- **EV (verde):** sube en escalones el 6, el 7 y el 9-dic, cada uno cuando se mezcló el PR con la evidencia. El 9-dic **queda casi encima del PV** (SV −4,6 h): por primera vez el proyecto va al día con su plan.
+- **AC (rojo):** sigue por encima de las otras dos, pero su pendiente bajó: de 33–43 h por semana en noviembre a unas 6–7 h por día en el sprint. **La distancia entre AC y EV se redujo de 84 h (4-dic) a 16,7 h (9-dic).** Esa distancia es el sobrecosto que ya no se recupera y que explica que el EAC (≈ 268 h) quede por encima del BAC (249 h).
+- **Hacia el 16-dic:** si el equipo gasta las ≈ 30 h del ETC para ganar las 28 h restantes, las tres líneas terminan cerca: EV = 249 h, AC ≈ 268 h.
+
+### 10.5 Datos de esta sección
+- `evm/datos/aceptaciones_v2.csv`: fecha y evidencia de cada aceptación desde el 5-dic.
+- `evm/datos/horas_reales_v2.csv`: horas por persona y por día del 3 al 9-dic (KAN-60).
+- `python GESTION/Seguimiento/evm/evm_corte_9dic.py GESTION/Seguimiento/evm` recalcula los dos cortes, verifica las identidades (SV, CV y EAC × CPI = BAC) y regenera `curva_S_Bananin_9dic.png` y `resultados_9dic.json`.
