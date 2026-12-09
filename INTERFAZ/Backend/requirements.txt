@@ -9,3 +9,5 @@ python-dotenv>=1.0
 scikit-learn==1.9.1
 joblib>=1.4
 numpy>=2.0
+# Solo para correr las pruebas (python -m pytest -q tests)
+pytest>=8

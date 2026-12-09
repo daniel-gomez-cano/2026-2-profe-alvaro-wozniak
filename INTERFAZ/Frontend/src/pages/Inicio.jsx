@@ -68,7 +68,7 @@ export default function Inicio({ sesiones }) {
               {s.destino == null ? '⚠ Sin decisión' : s.corregidaPorReglas ? '⚠ Corregida por reglas'
                 : s.origenDecision === 'tabla' ? 'Según la tabla de contexto' : '✓ Validado por reglas'}
             </span>
-            {s.confianza != null && <span className="chip">Confianza <Contador valor={s.confianza * 100} sufijo=" %" /></span>}
+            {s.confianza != null && <span className="chip" title="Qué tan seguro dice estar el LLM de su elección">Seguridad del LLM <Contador valor={s.confianza * 100} sufijo=" %" /></span>}
           </div>
           <p className="justificacion"><Escribir texto={s.justificacion ?? s.errorDecision ?? 'No hay recomendación para esta sesión.'} /></p>
         </Reveal>
