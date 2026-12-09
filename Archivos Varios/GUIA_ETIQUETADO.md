@@ -1,6 +1,6 @@
 # Guía y protocolo de etiquetado E1–E4
 
-**Estado:** borrador v0.1. Pendiente de agregar las fotos reales de ejemplo y de la confirmación del bodeguero (secciones 5 y 6).
+**Estado:** v1.0 (9-dic-2026). Escala confirmada por escrito por el bodeguero, sin cambios (sección 6).
 **Responde a:** RF07, RNF16, tarea A05 del cronograma.
 
 ## 1. Qué se etiqueta
@@ -45,14 +45,14 @@ Con `python scripts/concordancia.py etiquetas/etiquetador_A.csv etiquetas/etique
 | E4 | E4_a.jpg | E4_b.jpg |
 | Deteriorado | Deteriorado_a.jpg | Deteriorado_b.jpg |
 
-## 6. Validación de la escala por el bodeguero (pendiente)
+## 6. Validación de la escala por el bodeguero
 
 | Campo | Valor |
 |---|---|
 | Revisó | Fenibal Botero Giraldo (bodeguero/acopiador) |
-| Fecha de revisión | pendiente |
-| Forma de evidencia (mensaje, acta o firma) | pendiente |
-| Cambios que pidió a la escala | pendiente |
-| Versión de la guía revisada | pendiente |
+| Fecha de revisión | 9-dic-2026 |
+| Forma de evidencia (mensaje, acta o firma) | Mensaje de WhatsApp a Edward Pinto: «Sí, lo veo todo bien. No tengo ninguna corrección, estoy de acuerdo». Captura en `INTERFAZ/Backend/evidencias/validacion/rf19_a05_fenibal_2026-12-09.png` |
+| Cambios que pidió a la escala | Ninguno |
+| Versión de la guía revisada | Criterios de la sección 2 (E1–E4) y la marca «deteriorado», enviados en el mensaje; con esta validación la guía pasa a v1.0 |
 
-Esta sección se llena **antes** de la primera sesión etiquetada. Si el bodeguero pide cambios, se actualiza la tabla de la sección 2 y se sube una nueva versión.
+**Nota:** esta sección debía llenarse antes de la primera sesión etiquetada, pero la confirmación llegó el 9-dic, después del etiquetado. Como el bodeguero no pidió cambios a la escala, las etiquetas del dataset (acuerdo entre etiquetadores con kappa ponderado de 0,895) siguen siendo válidas. Queda como lección aprendida en el seguimiento EVM.
