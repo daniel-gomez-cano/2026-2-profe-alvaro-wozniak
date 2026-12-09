@@ -93,7 +93,10 @@ def pedir(s: dict, llamar: Callable = llm.llamar) -> Salida:
     for _ in range(2):
         texto = llamar("decision", SYSTEM, _prompt(s), 800, json_mode=True)
         try:
-            return Salida(**_extraer_json(texto))
+            salida = Salida(**_extraer_json(texto))
+            if "\\u" in salida.justificacion:  # tildes rotas como \u00¡: se pide de nuevo
+                raise ValueError("justificación con caracteres \\u rotos")
+            return salida
         except (ValueError, ValidationError) as e:
             ultimo = e
             log.warning("Respuesta del LLM fuera del esquema: %s", e)

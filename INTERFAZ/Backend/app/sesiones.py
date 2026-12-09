@@ -59,12 +59,13 @@ def construir(filas: list[dict], cfg_bananos: list[dict], divisor: int) -> dict[
             continue
         r, g, b, c = (float(f[k]) for k in ("r", "g", "b", "c"))
         h, s, v = hsv(r, g, b, c)
+        esc = 255 if max(r, g, b) <= 1 else 1  # la ESP32 envía el color normalizado (0–1): se muestra en 0–255
         resultado.setdefault(banano, []).append({
             "id": f"{banano}-{inicio:%Y%m%d%H%M%S}",
             "bananoId": banano,
             "fecha": inicio.isoformat(),
             "tomas": int(f["tomas"]),
-            "r": round(r), "g": round(g), "b": round(b), "clear": round(c),
+            "r": round(r * esc), "g": round(g * esc), "b": round(b * esc), "clear": round(c),
             "color": color_css(r, g, b),
             "h": round(h, 1), "s": round(s, 3), "v": round(v, 3),
             "covIndice": round(float(f["cov"]), 2),
