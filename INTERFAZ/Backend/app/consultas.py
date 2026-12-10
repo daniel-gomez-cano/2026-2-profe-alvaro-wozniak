@@ -37,7 +37,7 @@ derivadas AS (
 _VARIABLES = """,
        AVG(cr) AS r_prom, AVG(cg) AS g_prom, AVG(ngrdi) AS ngrdi_prom, AVG(hc) AS "H_prom", AVG(s) AS "S_prom",
        STDDEV_SAMP(cr) AS r_std, STDDEV_SAMP(cg) AS g_std, STDDEV_SAMP(ngrdi) AS ngrdi_std,
-       STDDEV_SAMP(hc) AS "H_std", STDDEV_SAMP(s) AS "S_std", AVG(LN(NULLIF(rs, 0))) AS log_mq_rs"""
+       STDDEV_SAMP(hc) AS "H_std", STDDEV_SAMP(s) AS "S_std", AVG(LN(NULLIF(GREATEST(rs, 0), 0))) AS log_mq_rs"""
 
 # Parámetros: desde, gap, maxdur, min_tomas (en unidades de unix_time) y cov_var.
 # Sesión nueva si hay una pausa mayor que gap o si cambia la ventana de maxdur
