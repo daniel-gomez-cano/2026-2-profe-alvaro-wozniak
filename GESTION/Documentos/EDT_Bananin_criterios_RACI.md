@@ -26,11 +26,11 @@
 
 **R** = Responsable (ejecuta) · **A** = Aprobador (rinde cuentas, uno solo por fila) · **C** = Consultado · **I** = Informado. **A/R** = ejecuta y rinde cuentas.
 
-Un mismo integrante puede cubrir más de un rol; el rol de frontend se agregó porque el EDT tiene varias interfaces.
+Un mismo integrante puede cubrir más de un rol; el rol de frontend se agregó porque el EDT tiene varias interfaces. La estructura completa del equipo está en `OBS_Bananin.md`.
 
 | Persona | Patrocinador | Gerente | Resp. hardware | Resp. datos/ML | Resp. backend/LLM | Resp. frontend | Cliente | Docente |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Nombre** | Edward S. Pinto G. | Daniel Gómez C. | *(asignar al revisar)* | *(asignar al revisar)* | *(asignar al revisar)* | *(asignar al revisar)* | Isabella Agudelo L. | Álvaro Salazar V. |
+| **Nombre** | Edward S. Pinto G. | Daniel Gómez C. | Edward Pinto y Santiago Avalo | John Londoño | Daniel Gómez y Santiago Useche | Santiago Useche | Isabella Agudelo L. | Álvaro Salazar V. |
 
 | Código | Paquete de trabajo | Patrocinador | Gerente | Hardware | Datos/ML | Backend/LLM | Frontend | Cliente | Docente |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
