@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
 
-from . import alertas, almacen, db, decision, etapas, sesiones, simulador
+from . import actuador, alertas, almacen, db, decision, etapas, sesiones, simulador
 from .config import settings
 from .consultas import SQL_MEDICION, SQL_SESIONES, SQL_ULTIMA_LECTURA, SQL_ULTIMO_DISPOSITIVO
 
@@ -121,7 +121,10 @@ def alertas_activas() -> dict:
         lista.append({**a, "id": "sensor", "bananoId": None, "fecha": None})
     lista.sort(key=lambda a: a["fecha"] or "", reverse=True)   # las más recientes primero
     lista.sort(key=lambda a: alertas.ORDEN[a["nivel"]])        # y las críticas arriba (orden estable)
-    return {"alertas": lista, "sensor": sensor}
+    actuador.avisar_criticas(lista)                            # las críticas nuevas van a la pantalla del sensor
+    for a in lista:
+        a["enviadaAlSensor"] = actuador.enviada(a["id"])
+    return {"alertas": lista, "sensor": sensor, "avisoSensor": actuador.configurado()}
 
 
 def medir(banano: str, device_id: str | None = None) -> dict:

@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import almacen, chat, db, llm, servicio
+from . import actuador, almacen, chat, db, llm, servicio
 from .config import settings
 
 logging.basicConfig(level=logging.INFO)
@@ -26,6 +26,11 @@ class Medicion(BaseModel):
     dispositivo: str | None = Field(default=None, max_length=40)
 
 
+class Aviso(BaseModel):
+    bananoId: str = Field(min_length=1, max_length=40)
+    titulo: str = Field(min_length=1, max_length=60)
+
+
 def _datos(banano: str | None = None):
     try:
         return servicio.bananos() if banano is None else servicio.sesiones_de(banano)
@@ -41,7 +46,19 @@ def salud():
     base = "no se usa (datos simulados)" if servicio.simulado() else ("ok" if db.hay_conexion() else "sin conexión")
     return {"api": "ok", "fuente_datos": settings.fuente_datos, "base_de_datos": base,
             "llm": {"proveedor": settings.llm_proveedor, "modelo": settings.llm_modelo, "configurado": llm.disponible()},
-            "uso_llm": almacen.uso_llm()}
+            "uso_llm": almacen.uso_llm(),
+            "aviso_sensor": {"configurado": actuador.configurado(), "ultimo": actuador.ultimo}}
+
+
+@app.post("/api/dispositivo/aviso")
+def aviso_al_sensor(a: Aviso):
+    """Control remoto: muestra un aviso en la pantalla OLED del nodo sensor durante 60 s."""
+    if not actuador.configurado():
+        raise HTTPException(409, "El aviso al sensor no está configurado (MQTT_HOST y MQTT_ALERTA_TOPICO en el .env)")
+    texto = actuador.texto_pantalla(a.bananoId, a.titulo)
+    if not actuador.enviar(texto):
+        raise HTTPException(502, f"No se pudo enviar el aviso al sensor: {actuador.ultimo['error']}")
+    return {"enviado": True, "texto": texto}
 
 
 @app.get("/api/sensor")

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { getAlertas } from '../services/api.js'
+import { enviarAviso, getAlertas } from '../services/api.js'
 
 const ICONO = { critica: '⛔', aviso: '⚠', info: 'ℹ' }
 const NIVEL = { critica: 'Crítica', aviso: 'Aviso', info: 'Información' }
@@ -35,11 +35,14 @@ export function CampanaAlertas({ alElegir }) {
   const [lista, setLista] = useState([])
   const [abierta, setAbierta] = useState(false)
   const [aviso, setAviso] = useState(null)
+  const [conSensor, setConSensor] = useState(false)
+  const [envio, setEnvio] = useState({})
   const vistas = useRef(null)
 
   useEffect(() => {
     let vigente = true
-    const cargar = () => getAlertas().then(({ alertas }) => {
+    const cargar = () => getAlertas().then(({ alertas, avisoSensor }) => {
+      setConSensor(!!avisoSensor)
       if (!vigente) return
       const nuevas = alertas.filter((a) => a.nivel === 'critica' && vistas.current && !vistas.current.has(a.id))
       if (nuevas.length) {
@@ -84,8 +87,20 @@ export function CampanaAlertas({ alElegir }) {
                   <button className={`alerta ${a.nivel}`} disabled={!a.bananoId}
                     onClick={() => { if (a.bananoId) { alElegir(a.bananoId); setAbierta(false) } }}>
                     <span className="alerta-icono" aria-hidden="true">{ICONO[a.nivel]}</span>
-                    <div><strong>{a.bananoId ? `${a.bananoId} · ` : ''}{a.titulo}</strong><br /><small>{a.mensaje}</small></div>
+                    <div><strong>{a.bananoId ? `${a.bananoId} · ` : ''}{a.titulo}</strong><br /><small>{a.mensaje}</small>
+                      {a.enviadaAlSensor && <><br /><small>📟 Mostrada en la pantalla del sensor</small></>}</div>
                   </button>
+                  {conSensor && a.bananoId && (
+                    <button className="enviar-sensor" disabled={envio[a.id] === '…'}
+                      onClick={() => {
+                        setEnvio((e) => ({ ...e, [a.id]: '…' }))
+                        enviarAviso(a.bananoId, a.titulo)
+                          .then(() => setEnvio((e) => ({ ...e, [a.id]: 'Enviado a la pantalla del sensor' })))
+                          .catch((err) => setEnvio((e) => ({ ...e, [a.id]: err.message })))
+                      }}>
+                      📟 {envio[a.id] ?? 'Mostrar en la pantalla del sensor'}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>

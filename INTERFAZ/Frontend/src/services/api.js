@@ -48,3 +48,7 @@ export const getSensor = async () =>
 
 // Alertas activas de los bananos medidos y del sensor. Responde {alertas: [...], sensor}
 export const getAlertas = async () => (esDemo ? { alertas: [], sensor: null } : http('/api/alertas'))
+
+// Control remoto: muestra un aviso en la pantalla OLED del nodo sensor
+export const enviarAviso = async (bananoId, titulo) =>
+  http('/api/dispositivo/aviso', { method: 'POST', body: JSON.stringify({ bananoId, titulo }) })

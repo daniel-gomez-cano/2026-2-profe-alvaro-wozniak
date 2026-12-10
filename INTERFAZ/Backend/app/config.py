@@ -45,6 +45,14 @@ class Settings:
     alerta_clear_min: int = int(_e("ALERTA_CLEAR_MIN", "800"))
     alerta_confianza_min: float = float(_e("ALERTA_CONFIANZA_MIN", "0.40"))
     sensor_en_linea_seg: int = int(_e("SENSOR_EN_LINEA_SEG", "60"))
+    # Aviso en la pantalla del sensor por MQTT (app/actuador.py). Vacío = desactivado.
+    mqtt_host: str = _e("MQTT_HOST")
+    mqtt_puerto: int = int(_e("MQTT_PUERTO", "8883"))
+    mqtt_tls: bool = _e("MQTT_TLS", "1") not in ("0", "false", "no")
+    mqtt_usuario: str = _e("MQTT_USUARIO")
+    mqtt_clave: str = _e("MQTT_CLAVE")
+    mqtt_alerta_topico: str = _e("MQTT_ALERTA_TOPICO")   # univ/edificio1/piso1/ESP32-<MAC>/<usuario>/in
+    mqtt_client_id: str = _e("MQTT_CLIENT_ID", "bananin_api")
     cors_origins: tuple = tuple(o.strip() for o in _e("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip())
 
     # LLM: "gemini" (gratis, por defecto) o "anthropic"

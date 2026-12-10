@@ -166,3 +166,4 @@ tbody tr:last-child td { border: 0; }
 .envivo.ok .punto-vivo { background: #2fa84f; box-shadow: 0 0 0 0 rgba(47,168,79,.6); animation: pulso 1.6s ease-out infinite; }
 @keyframes pulso { to { box-shadow: 0 0 0 10px rgba(47,168,79,0); } }
 @keyframes latido { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, #d64541 30%, transparent); } }
+.enviar-sensor { margin-top: 4px; font-size: 12px; padding: 4px 10px; border: 1px solid var(--borde); border-radius: 99px; background: var(--card); color: var(--texto); cursor: pointer; }

@@ -62,6 +62,7 @@ Pruebas sin LLM: `python -m pytest -q tests`.
 | POST | `/api/bananos/{id}/medir` | `{bananoId, listoEnSeg, simulada}` |
 | POST | `/api/chat` | `{bananoId, mensaje}` → `{respuesta}` |
 | GET | `/api/sensor` | Última toma del sensor: `{enLinea, segundos, dispositivo, simulada, lectura}` (en línea si llegó hace ≤ `SENSOR_EN_LINEA_SEG`, 60 s) |
+| POST | `/api/dispositivo/aviso` | `{bananoId, titulo}` → muestra «ALERT …» 60 s en la pantalla OLED del sensor (control remoto; 409 si no está configurado) |
 | GET | `/api/alertas` | Alertas activas de los bananos medidos con el botón y del sensor: `{alertas: [{nivel, tipo, titulo, mensaje, bananoId}], sensor}` |
 
 **Alertas (`app/alertas.py`).** Cada sesión trae `alertas`. Crítica: vida útil ≤ 1 día («vender o procesar hoy»). Aviso: vida útil ≤ 3 días, lectura atípica (Clear < 800, tono fuera de 10–80° o color casi gris), confianza del modelo < 40 %, sin recomendación del LLM o sensor sin datos. Info: corregida por reglas. No hay alerta por gas: en el dataset el índice del MQ-135 no separa las etapas. Los umbrales se cambian con `ALERTA_DIAS_CRITICO`, `ALERTA_DIAS_PRONTO`, `ALERTA_CLEAR_MIN` y `ALERTA_CONFIANZA_MIN`.
@@ -80,3 +81,7 @@ Campos nuevos de cada sesión (la interfaz ignora los que no conoce): `canal`, `
 
 ## 8. Despliegue en la EC2
 Ver `INTERFAZ/README.md`. En el servidor usa `.env.servidor.example` (con `GEMINI_API_KEY`).
+
+**Aviso en la pantalla del sensor (`app/actuador.py`).** El firmware está suscrito a `<país>/<estado>/<ciudad>/ESP32-<MAC>/<usuario>/in` y muestra 60 s en su pantalla OLED cualquier mensaje que contenga «ALERT». Con `MQTT_HOST`, `MQTT_USUARIO`, `MQTT_CLAVE` y `MQTT_ALERTA_TOPICO` en el `.env`, la API publica ahí (QoS 1, TLS) cada alerta crítica nueva una sola vez, y el dashboard deja enviar cualquier alerta a mano. El usuario MQTT necesita permiso de publicar en ese tópico. Requiere en el firmware el arreglo de `alertTime` (ver `INTERFAZ/DEMO.md`).
+
+**Evidencia de transmisión.** `python -m evidencias.transmision --horas 24` cuenta las tomas recibidas frente a las programadas (una cada 10 s), las que traen los dos sensores y el corte más largo, y escribe `evidencias/resultados/transmision.csv` por hora (RNF01, KAN-46).

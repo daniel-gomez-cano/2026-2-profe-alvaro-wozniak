@@ -204,3 +204,18 @@ def test_alertas_activas_y_sensor_en_modo_simulado():
     finally:
         object.__setattr__(servicio.settings, "fuente_datos", antes)
         servicio.invalidar()
+
+
+def test_aviso_al_sensor_texto_y_una_sola_vez(monkeypatch):
+    from app import actuador
+    assert actuador.texto_pantalla("DEMO-MADURO", "Vender o procesar hoy") == "ALERT DEMO-MADURO: Vender o procesar hoy"
+    assert actuador.texto_pantalla("X", "Lectura atípica").endswith("Lectura atipica")   # sin tildes para la pantalla
+    enviados = []
+    monkeypatch.setattr(actuador, "configurado", lambda: True)
+    monkeypatch.setattr(actuador, "enviar", lambda t: enviados.append(t) or True)
+    monkeypatch.setattr(actuador.threading, "Thread", lambda target, args, daemon: type("T", (), {"start": lambda s: target(*args)})())
+    alertas = [{"id": "vender_hoy:B1-1", "nivel": "critica", "bananoId": "B1", "titulo": "Vender o procesar hoy"},
+               {"id": "vender_pronto:B2-1", "nivel": "aviso", "bananoId": "B2", "titulo": "Vender esta semana"}]
+    actuador.avisar_criticas(alertas)
+    actuador.avisar_criticas(alertas)                                            # la segunda vez no se repite
+    assert enviados == ["ALERT B1: Vender o procesar hoy"] and actuador.enviada("vender_hoy:B1-1")

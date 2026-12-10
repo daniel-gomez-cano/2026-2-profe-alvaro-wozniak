@@ -49,6 +49,14 @@ Recorre la pantalla de arriba abajo:
 - **Almacena:** todo queda en TimescaleDB; la pestaña Historial lo muestra y lo descarga en CSV.
 - **Alerta:** la campana cuenta las alertas activas. Al medir un banano maduro aparece en menos de 10 s un aviso «Vender o procesar hoy», con un pitido (el navegador solo deja sonar después de un clic en la página). Si la pestaña está en segundo plano y se dio permiso, sale una notificación del sistema.
 
+## 5c. Capa de dispositivo en vivo (3 min)
+- **Montaje:** la ESP32-S3, el TCS34725 (I2C, SDA 8 y SCL 9, con su LED en GPIO 5), el MQ-135 (analógico en GPIO 4) y la pantalla OLED SSD1306 (I2C, 0x3C) van fijos en la base; el banano se apoya contra el sensor de color.
+- **Lectura:** la pantalla de la placa muestra el color calibrado y el ratio del gas en cada toma; el monitor serie (`pio device monitor`) muestra cada línea `-> univ/edificio1/… {json}` y si salió.
+- **Transmisión:** la franja «Sensor en línea» del dashboard se actualiza cada 10 s. Evidencia numérica: `python -m evidencias.transmision --horas 24`.
+- **Control remoto:** desde la campana, «Mostrar en la pantalla del sensor»; en segundos aparece «ALERT …» en la OLED durante 60 s. Las alertas críticas nuevas llegan solas.
+
+**Arreglo necesario en el firmware (Edward):** en `src/libiot.cpp`, dentro de `receivedCallback`, donde dice `alert = data;` agregar en la línea siguiente `alertTime = millis();`. Sin eso, la placa borra la alerta en cuanto llega (salvo en su primer minuto encendida). Subir con `pio run -t upload` o por OTA.
+
 ## 6. Contraste: un banano maduro (2 min)
 Mide `DEMO-MADURO`. Ahora el destino cambia a procesar (pulpa, panadería) o a la plaza de mercado del día. «Con un día de vida útil, mandarlo lejos ya no es una opción: las reglas lo bloquean.»
 
