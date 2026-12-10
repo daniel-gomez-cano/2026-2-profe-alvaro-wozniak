@@ -3,6 +3,7 @@ import Grafica from '../components/Grafica.jsx'
 import { ETAPAS, DESTINOS } from '../data/mock.js'
 import { fechaCorta } from '../format.js'
 import LotePorEtapa from '../components/LotePorEtapa.jsx'
+import { AlertasBanano } from '../components/Alertas.jsx'
 
 export default function Inicio({ sesiones }) {
   const s = sesiones.at(-1)
@@ -10,6 +11,7 @@ export default function Inicio({ sesiones }) {
 
   return (
     <>
+      <AlertasBanano alertas={s.alertas} />
       <section className="hero" key={s.id}>
         <div className="orb" style={{ '--tono': s.color }}>
           <i /><i />

@@ -44,6 +44,24 @@ def salud():
             "uso_llm": almacen.uso_llm()}
 
 
+@app.get("/api/sensor")
+def sensor():
+    try:
+        return servicio.sensor_en_vivo()
+    except Exception:
+        log.exception("Error al leer el sensor")
+        raise HTTPException(503, "No se pudo consultar la base de datos")
+
+
+@app.get("/api/alertas")
+def alertas_activas():
+    try:
+        return servicio.alertas_activas()
+    except Exception:
+        log.exception("Error al calcular las alertas")
+        raise HTTPException(503, "No se pudo consultar la base de datos")
+
+
 @app.get("/api/bananos")
 def listar_bananos():
     return _datos()

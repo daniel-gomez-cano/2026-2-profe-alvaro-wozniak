@@ -170,3 +170,37 @@ def test_clasificador_modelo_y_variables_como_el_cuaderno():
     r = etapas.clasificar({"variablesModelo": g["variables"], "h": 50})
     assert r["clasificador"] == "modelo" and 1 <= r["etapa"] <= 4 and abs(sum(r["probEtapas"].values()) - 1) < 0.02
     assert etapas.clasificar({"variablesModelo": None, "h": 60})["clasificador"] == "umbrales"
+
+
+def test_alertas_por_vida_util_lectura_y_confianza():
+    from app import alertas
+    base = {"etapa": 4, "vidaUtilDias": 1, "clear": 5000, "clasificador": "modelo", "confianzaEtapa": 0.8,
+            "variablesModelo": {"H_prom": 30.0, "S_prom": 0.55}}
+    tipos = lambda s: [a["tipo"] for a in alertas.de_sesion(s)]
+    assert tipos(base) == ["vender_hoy"] and alertas.de_sesion(base)[0]["nivel"] == "critica"
+    assert tipos({**base, "etapa": 3, "vidaUtilDias": 3}) == ["vender_pronto"]
+    assert tipos({**base, "etapa": 1, "vidaUtilDias": 8}) == []
+    # MADURO3 del 8-dic: H 96° y S 0,08 no son de banano; sin banano el Clear cae a ~70
+    atipica = {**base, "vidaUtilDias": 8, "clear": 70, "variablesModelo": {"H_prom": 96.4, "S_prom": 0.08}}
+    a = alertas.de_sesion(atipica)
+    assert [x["tipo"] for x in a] == ["lectura_atipica"] and "luz" in a[0]["mensaje"] and "gris" in a[0]["mensaje"]
+    assert tipos({**base, "vidaUtilDias": 8, "confianzaEtapa": 0.36}) == ["confianza_baja"]
+    assert tipos({**base, "vidaUtilDias": 8, "errorDecision": "sin LLM"}) == ["sin_recomendacion"]
+
+
+def test_alertas_activas_y_sensor_en_modo_simulado():
+    from app import servicio
+    antes = servicio.settings.fuente_datos
+    object.__setattr__(servicio.settings, "fuente_datos", "simulada")  # settings es inmutable
+    try:
+        servicio.invalidar()
+        servicio.medir("ALERTA-1")
+        r = servicio.alertas_activas()
+        assert r["sensor"]["enLinea"] and r["sensor"]["simulada"]
+        assert all(a["bananoId"] == "ALERTA-1" for a in r["alertas"])
+        niveles = [a["nivel"] for a in r["alertas"]]
+        assert niveles == sorted(niveles, key=lambda n: {"critica": 0, "aviso": 1}[n])
+        assert isinstance(servicio.sesiones_de("ALERTA-1")[-1]["alertas"], list)
+    finally:
+        object.__setattr__(servicio.settings, "fuente_datos", antes)
+        servicio.invalidar()

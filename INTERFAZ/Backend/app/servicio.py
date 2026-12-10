@@ -5,9 +5,9 @@ from datetime import datetime, timedelta, timezone
 
 from fastapi import HTTPException
 
-from . import almacen, db, decision, etapas, sesiones, simulador
+from . import alertas, almacen, db, decision, etapas, sesiones, simulador
 from .config import settings
-from .consultas import SQL_MEDICION, SQL_SESIONES, SQL_ULTIMO_DISPOSITIVO
+from .consultas import SQL_MEDICION, SQL_SESIONES, SQL_ULTIMA_LECTURA, SQL_ULTIMO_DISPOSITIVO
 
 _lock = threading.Lock()
 _cache: dict = {"t": 0.0, "datos": {}}
@@ -73,7 +73,55 @@ def sesiones_de(banano: str) -> list[dict] | None:
     lista = copy.deepcopy(datos[banano])
     for i, s in enumerate(lista):
         s.update(decision.con_llm(s) if i == len(lista) - 1 else decision.por_tabla(s["etapa"]))
+        s["alertas"] = alertas.de_sesion(s)
     return lista
+
+
+def sensor_en_vivo() -> dict:
+    """Última toma del sensor: si está en línea, hace cuántos segundos y qué leyó (indicador «en vivo»)."""
+    if simulado():
+        return {"enLinea": True, "simulada": True, "segundos": 0, "dispositivo": "simulado", "lectura": None}
+    filas = db.consultar(SQL_ULTIMA_LECTURA, {})
+    if not filas:
+        return {"enLinea": False, "simulada": False, "segundos": None, "dispositivo": None, "lectura": None}
+    val = {f["name"]: float(f["v"]) for f in filas}
+    seg = max(0, int(time.time() - float(filas[0]["t"]) / settings.divisor_tiempo))
+    lectura = None
+    if all(k in val for k in ("tcs_r", "tcs_g", "tcs_b")):
+        r, g, b = val["tcs_r"], val["tcs_g"], val["tcs_b"]
+        esc = 255 if max(r, g, b) <= 1 else 1
+        lectura = {"r": round(r * esc), "g": round(g * esc), "b": round(b * esc),
+                   "clear": round(val["tcs_c"]) if "tcs_c" in val else None,
+                   "h": round(val["tcs_h"], 1) if "tcs_h" in val else None,
+                   "gas": round(val["mq135_ratio"], 2) if "mq135_ratio" in val else None,
+                   "color": sesiones.color_css(r, g, b)}
+    return {"enLinea": seg <= settings.sensor_en_linea_seg, "simulada": False, "segundos": seg,
+            "dispositivo": filas[0]["device_id"], "lectura": lectura}
+
+
+def alertas_activas() -> dict:
+    """Alertas de la última sesión de cada banano medido con el botón, más la del sensor.
+    Usa la decisión de la tabla (no llama al LLM) para no gastar cuota en cada sondeo."""
+    datos = _cargar()
+    medidos = {m["banano"] for m in almacen.mediciones()}
+    lista = []
+    for banano in medidos & set(datos):
+        if not datos[banano]:
+            continue
+        s = copy.deepcopy(datos[banano][-1])
+        s.update(decision.por_tabla(s["etapa"]))
+        for a in alertas.de_sesion(s):
+            if a["nivel"] != "info":
+                lista.append({**a, "id": f"{a['tipo']}:{s['id']}", "bananoId": banano, "fecha": s["fecha"]})
+    try:
+        sensor = sensor_en_vivo()
+    except Exception:
+        sensor = {"enLinea": False, "simulada": False, "segundos": None, "dispositivo": None, "lectura": None}
+    for a in alertas.de_sensor(sensor):
+        lista.append({**a, "id": "sensor", "bananoId": None, "fecha": None})
+    lista.sort(key=lambda a: a["fecha"] or "", reverse=True)   # las más recientes primero
+    lista.sort(key=lambda a: alertas.ORDEN[a["nivel"]])        # y las críticas arriba (orden estable)
+    return {"alertas": lista, "sensor": sensor}
 
 
 def medir(banano: str, device_id: str | None = None) -> dict:

@@ -41,3 +41,10 @@ export async function preguntar(bananoId, mensaje) {
     respuesta = `${bananoId} está en la etapa ${s.etapa} de 4.`
   return { respuesta }
 }
+
+// Indicador «en vivo»: última toma del sensor. Responde {enLinea, segundos, dispositivo, simulada, lectura}
+export const getSensor = async () =>
+  esDemo ? { enLinea: true, simulada: true, segundos: 0, dispositivo: 'demo', lectura: null } : http('/api/sensor')
+
+// Alertas activas de los bananos medidos y del sensor. Responde {alertas: [...], sensor}
+export const getAlertas = async () => (esDemo ? { alertas: [], sensor: null } : http('/api/alertas'))

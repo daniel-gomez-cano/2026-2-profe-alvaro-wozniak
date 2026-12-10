@@ -4,6 +4,8 @@ import Inicio from './pages/Inicio.jsx'
 import Historial from './pages/Historial.jsx'
 import Chat from './pages/Chat.jsx'
 import MedirBanano from './components/MedirBanano.jsx'
+import { CampanaAlertas } from './components/Alertas.jsx'
+import SensorEnVivo from './components/SensorEnVivo.jsx'
 
 const PAGINAS = { inicio: 'Inicio', historial: 'Historial', chat: 'Bananín' }
 const REFRESCO_MS = 10000
@@ -71,6 +73,7 @@ export default function App() {
           {esDemo && <span className="chip demo">Datos de demostración</span>}
           {simulada && <span className="chip demo" title="Lecturas reales del dataset de captura, reproducidas como si llegaran del sensor">Datos simulados</span>}
           {!esDemo && <MedirBanano sugerido={banano} alTerminar={alMedir} />}
+          {!esDemo && <CampanaAlertas alElegir={(b) => { location.hash = '#/inicio'; cargarBananos(b) }} />}
           <select value={banano} onChange={(e) => setBanano(e.target.value)} aria-label="Banano">
             {(bananos ?? []).map((b) => <option key={b}>{b}</option>)}
           </select>
@@ -81,6 +84,7 @@ export default function App() {
         </div>
       </header>
 
+      {!esDemo && <SensorEnVivo />}
       <main>
         {error && <p className="error" role="alert">No se pudieron cargar los datos: {error}</p>}
         {bananos?.length === 0 ? <p className="estado">Todavía no hay sesiones completas en la base de datos.</p>
