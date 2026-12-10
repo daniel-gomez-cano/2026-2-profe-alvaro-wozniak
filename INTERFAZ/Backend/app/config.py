@@ -39,6 +39,12 @@ class Settings:
     medicion_min_tomas: int = int(_e("MEDICION_MIN_TOMAS", "3"))
     cov_variable: str = _e("COV_VARIABLE", "mq135_ratio")
     cache_seg: int = int(_e("CACHE_SEG", "10"))
+    # Alertas del dashboard (app/alertas.py) y estado del sensor
+    alerta_dias_critico: int = int(_e("ALERTA_DIAS_CRITICO", "1"))
+    alerta_dias_pronto: int = int(_e("ALERTA_DIAS_PRONTO", "3"))
+    alerta_clear_min: int = int(_e("ALERTA_CLEAR_MIN", "800"))
+    alerta_confianza_min: float = float(_e("ALERTA_CONFIANZA_MIN", "0.40"))
+    sensor_en_linea_seg: int = int(_e("SENSOR_EN_LINEA_SEG", "60"))
     cors_origins: tuple = tuple(o.strip() for o in _e("CORS_ORIGINS", "http://localhost:5173").split(",") if o.strip())
 
     # LLM: "gemini" (gratis, por defecto) o "anthropic"

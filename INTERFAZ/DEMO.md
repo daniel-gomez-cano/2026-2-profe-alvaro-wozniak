@@ -44,6 +44,11 @@ Recorre la pantalla de arriba abajo:
 - **Compradores:** «Solo nombra lugares verificados con fuente pública, empezando por Tuluá. El LLM no puede inventar empresas.»
 - **Valor:** «El precio parte del boletín SIPSA del DANE.»
 
+## 5b. Recibe, almacena, visualiza y alerta (1 min)
+- **Recibe en tiempo real:** la franja de arriba dice «Sensor en línea · última lectura hace N s» y muestra el color, el Clear, el tono y el gas de la última toma. Pon y quita el banano frente al sensor: en menos de 10 s cambian los valores. Si se desconecta la ESP32, a los 60 s pasa a «Sensor sin datos» y aparece una alerta.
+- **Almacena:** todo queda en TimescaleDB; la pestaña Historial lo muestra y lo descarga en CSV.
+- **Alerta:** la campana cuenta las alertas activas. Al medir un banano maduro aparece en menos de 10 s un aviso «Vender o procesar hoy», con un pitido (el navegador solo deja sonar después de un clic en la página). Si la pestaña está en segundo plano y se dio permiso, sale una notificación del sistema.
+
 ## 6. Contraste: un banano maduro (2 min)
 Mide `DEMO-MADURO`. Ahora el destino cambia a procesar (pulpa, panadería) o a la plaza de mercado del día. «Con un día de vida útil, mandarlo lejos ya no es una opción: las reglas lo bloquean.»
 

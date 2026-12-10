@@ -141,3 +141,28 @@ tbody tr:last-child td { border: 0; }
 .ventas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 24px; margin-top: 16px; }
 .compradores { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
 .compradores a { color: inherit; }
+
+/* Alertas (rúbrica PI2: generación de alertas) e indicador «en vivo» del sensor */
+.alertas { display: grid; gap: 8px; margin: 16px auto 0; width: min(1180px, 100%); }
+.alerta { display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%; padding: 12px 16px; border-radius: 16px; border: 1px solid; background: var(--card); color: var(--texto); }
+.alerta.critica { border-color: #d64541; background: color-mix(in srgb, #d64541 14%, var(--card)); }
+.alerta.aviso { border-color: #e0a100; background: color-mix(in srgb, #e0a100 14%, var(--card)); }
+.alerta.info { border-color: #3b7dd8; background: color-mix(in srgb, #3b7dd8 10%, var(--card)); }
+.alerta-icono { font-size: 20px; line-height: 1.3; }
+.alerta small { color: var(--muted); }
+.campana-caja { position: relative; }
+.campana { position: relative; width: 40px; height: 38px; border: 1px solid var(--borde); border-radius: 12px; background: var(--card); }
+.campana.hay { border-color: #d64541; animation: latido 1.6s ease-in-out infinite; }
+.contador { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #d64541; color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; }
+.panel-alertas { position: absolute; right: 0; top: 46px; width: min(420px, 90vw); max-height: 60vh; overflow-y: auto; padding: 14px; border: 1px solid var(--borde); border-radius: 18px; background: var(--card); box-shadow: 0 16px 40px rgba(0,0,0,.18); z-index: 20; }
+.panel-alertas ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+.panel-alertas button.alerta { cursor: pointer; }
+.toast { position: fixed; right: 20px; bottom: 20px; width: min(420px, 90vw); z-index: 30; box-shadow: 0 16px 40px rgba(0,0,0,.25); animation: entrar .3s both; }
+.toast button { margin-left: auto; color: var(--muted); }
+.envivo { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 10px auto 0; width: min(1180px, 100% - 24px); padding: 8px 14px; border: 1px solid var(--borde); border-radius: 14px; font-size: 13px; }
+.envivo.mal { border-color: #e0a100; }
+.envivo .lectura { display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
+.punto-vivo { width: 10px; height: 10px; border-radius: 50%; background: #e0a100; }
+.envivo.ok .punto-vivo { background: #2fa84f; box-shadow: 0 0 0 0 rgba(47,168,79,.6); animation: pulso 1.6s ease-out infinite; }
+@keyframes pulso { to { box-shadow: 0 0 0 10px rgba(47,168,79,0); } }
+@keyframes latido { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, #d64541 30%, transparent); } }

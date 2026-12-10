@@ -61,6 +61,10 @@ Pruebas sin LLM: `python -m pytest -q tests`.
 | GET | `/api/bananos/{id}/sesiones` | sesiones de la más antigua a la más reciente, con decisión |
 | POST | `/api/bananos/{id}/medir` | `{bananoId, listoEnSeg, simulada}` |
 | POST | `/api/chat` | `{bananoId, mensaje}` → `{respuesta}` |
+| GET | `/api/sensor` | Última toma del sensor: `{enLinea, segundos, dispositivo, simulada, lectura}` (en línea si llegó hace ≤ `SENSOR_EN_LINEA_SEG`, 60 s) |
+| GET | `/api/alertas` | Alertas activas de los bananos medidos con el botón y del sensor: `{alertas: [{nivel, tipo, titulo, mensaje, bananoId}], sensor}` |
+
+**Alertas (`app/alertas.py`).** Cada sesión trae `alertas`. Crítica: vida útil ≤ 1 día («vender o procesar hoy»). Aviso: vida útil ≤ 3 días, lectura atípica (Clear < 800, tono fuera de 10–80° o color casi gris), confianza del modelo < 40 %, sin recomendación del LLM o sensor sin datos. Info: corregida por reglas. No hay alerta por gas: en el dataset el índice del MQ-135 no separa las etapas. Los umbrales se cambian con `ALERTA_DIAS_CRITICO`, `ALERTA_DIAS_PRONTO`, `ALERTA_CLEAR_MIN` y `ALERTA_CONFIANZA_MIN`.
 
 Campos nuevos de cada sesión (la interfaz ignora los que no conoce): `canal`, `canalNombre`, `vidaUtilRango`, `compradores`, `simulada`, `etapaReal`, `clasificador`, `confianzaEtapa`, `probEtapas`, `variablesModelo`.
 

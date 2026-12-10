@@ -70,3 +70,10 @@ FROM derivadas
 """
 
 SQL_ULTIMO_DISPOSITIVO = "SELECT device_id::text AS device_id FROM data ORDER BY unix_time DESC LIMIT 1"
+
+# Última toma del sensor (cualquier dispositivo), para el indicador «en vivo» del dashboard
+SQL_ULTIMA_LECTURA = """
+SELECT d.device_id::text AS device_id, d.unix_time AS t, m.name, d.variable_value AS v
+FROM data d JOIN measurement m ON m.id = d.variable_id
+WHERE d.unix_time = (SELECT MAX(unix_time) FROM data)
+"""
