@@ -35,7 +35,7 @@ Flechas continuas: línea de responsabilidad. Líneas punteadas: interesados ext
 
 | Unidad de la OBS | Responsable (R) | Apoyo | Paquetes de la EDT | Actividades del cronograma v2 |
 |---|---|---|---|---|
-| Gerencia del proyecto | Daniel Gómez | Jorman Botero | 0 (integración, demo y entrega) | A01, A21, A18 |
+| Gerencia del proyecto | Daniel Gómez | Jorman Botero | 0 y 4 (gestión, integración y entrega) | A01, A21, A18 |
 | Hardware y firmware | Edward Pinto | Santiago Avalo | 2.1.1 Sensor | A02, A03, A06 |
 | Nube y datos en AWS | Santiago Avalo | Daniel Gómez | 2.1.1 Sensor (transmisión) | A19, A04 |
 | Datos y modelo | John Londoño | Edward Pinto, Santiago Avalo | 2.1.2 Modelo determinista | A07, A08, A09, A10, A12, A05 |

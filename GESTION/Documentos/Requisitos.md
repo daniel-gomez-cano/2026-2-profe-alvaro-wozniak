@@ -174,8 +174,8 @@ Esta versión se alinea con el acta de constitución del 5 de octubre de 2026 (v
 | :---- | :---- | :---- |
 | 0 | Bananin (integración y demo) | RF20, RNF02, RNF15, RNF17 |
 | 1.1 | Lista de datos | RF24 |
-| 1.2 | Descargar informe | RF25 |
-| 1.3 | Filtrar datos | RF26 |
+| 1.2 | Informe descargable | RF25 |
+| 1.3 | Filtro de datos | RF26 |
 | 1.4 | Interfaz (historial) | RF27 |
 | 2.1.1 | Sensor | RF01–RF05, RF22, RF23, RNF01, RNF08–RNF10, RNF19 |
 | 2.1.2 | Modelo determinista | RF06–RF09, RF11–RF14, RNF03, RNF04, RNF11, RNF16 |
@@ -184,6 +184,7 @@ Esta versión se alinea con el acta de constitución del 5 de octubre de 2026 (v
 | 2.2.2 | Interfaz con texto | RF20 |
 | 3.1 | Interfaz (ChatBot) | RF28 |
 | 3.2 | LLM (ChatBot) | RF29, RNF18 |
+| 4 | Gestión del proyecto (4.1 a 4.3) | RNF12, RNF17 |
 
 # 6. Cambios de esta revisión (incorporación del MQ-135 y alineación con la EDT)
 
