@@ -22,8 +22,8 @@
 |---|---|
 | 0 Bananin (integración y demo) | R-08, R-17 |
 | 1.1 Lista de datos | Sin riesgo propio: depende de los datos que llegan (R-04) |
-| 1.2 Descargar informe | R-06 |
-| 1.3 Filtrar datos | Sin riesgo propio significativo |
+| 1.2 Informe descargable | R-06 |
+| 1.3 Filtro de datos | Sin riesgo propio significativo |
 | 1.4 Interfaz (historial) | R-12, R-14 |
 | 2.1.1 Sensor | R-02, R-03, R-04, R-09 |
 | 2.1.2 Modelo determinista | R-01, R-09, R-10, R-15 |
@@ -32,7 +32,7 @@
 | 2.2.2 Interfaz con texto | R-12 |
 | 3.1 Interfaz (ChatBot) | R-12, R-14 |
 | 3.2 LLM (ChatBot) | R-07, R-13 |
-| Gestión del proyecto (transversal) | R-08, R-16, R-17, R-18, R-19 |
+| 4 Gestión del proyecto | R-08, R-16, R-17, R-18, R-19 |
 
 **Segunda pasada: los supuestos del Acta convertidos en riesgos.**
 

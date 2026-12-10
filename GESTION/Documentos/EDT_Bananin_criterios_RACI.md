@@ -1,14 +1,16 @@
 ## Estructura de desglose del trabajo (EDT) y criterios de aceptación
 
-*Los pesos son porcentajes del proyecto total. Cada paquete se acepta solo si cumple su criterio.*
+*Los pesos son porcentajes del proyecto total. Cada paquete se acepta solo si cumple su criterio. La última columna es también el diccionario de la EDT: dice qué incluye cada paquete del nivel más bajo y cuándo está terminado.*
 
-| Código | Paquete de trabajo | Peso | Criterio de aceptación |
+*Versión 2 (10-dic-2026): se agrega el paquete **4. Gestión del proyecto**, que antes quedaba implícito en el nodo 0, y el Historial pasa de 30 % a 20 % para que los hijos sigan sumando el 100 %. Los paquetes 1.2 y 1.3 se renombran como entregables (sustantivos). El alcance del Acta no cambia.*
+
+| Código | Paquete de trabajo | Peso | Criterio de aceptación (diccionario de la EDT) |
 | --- | --- | :-: | --- |
 | **0** | **Bananin** | 100 % | Demo en vivo completa de punta a punta (sensores → nube → modelo → LLM → dashboard) antes del 16 dic 2026; el cliente confirma que la recomendación le sirve para decidir el destino de un lote. |
-| **1** | **Historial** | 30 % | |
-| 1.1 | Lista de datos | 10 % | Muestra las lecturas almacenadas con fecha y hora, valores de color y COV, etapa y destino, con la más reciente primero. |
-| 1.2 | Descargar informe | 10 % | Genera un archivo descargable (PDF o CSV) con los datos del historial que se está viendo, respetando el filtro activo. |
-| 1.3 | Filtrar datos | 5 % | Filtra por rango de fechas y por etapa; la lista muestra solo los registros que cumplen el filtro. |
+| **1** | **Historial** | 20 % | |
+| 1.1 | Lista de datos | 5 % | Muestra las lecturas almacenadas con fecha y hora, valores de color y COV, etapa y destino, con la más reciente primero. |
+| 1.2 | Informe descargable | 5 % | Genera un archivo descargable (PDF o CSV) con los datos del historial que se está viendo, respetando el filtro activo. |
+| 1.3 | Filtro de datos | 5 % | Filtra por rango de fechas y por etapa; la lista muestra solo los registros que cumplen el filtro. |
 | 1.4 | Interfaz | 5 % | Pantalla del historial accesible desde el dashboard, con lista, filtros y descarga funcionando. |
 | **2** | **Dashboard** | 60 % | |
 | **2.1** | **Información del último dato** | 40 % | |
@@ -21,6 +23,10 @@
 | **3** | **ChatBot** | 10 % | |
 | 3.1 | Interfaz | 5 % | Chat con entrada de texto y respuestas visibles, accesible desde el dashboard. |
 | 3.2 | LLM | 5 % | Responde con base en los datos almacenados en un conjunto de preguntas de prueba definido por el equipo, sin inventar valores que no estén en el sistema. |
+| **4** | **Gestión del proyecto** | 10 % | |
+| 4.1 | Plan del proyecto | 4 % | Acta firmada, EDT con RACI, requisitos, cronograma, presupuesto, plan de riesgos y plan de calidad publicados en `GESTION/Documentos` y aprobados por el patrocinador. |
+| 4.2 | Informe de seguimiento y control | 3 % | Seguimiento EVM con un corte por semana, sprints en Jira con horas por persona y cambios de la línea base aprobados por escrito (CR). |
+| 4.3 | Entrega y cierre | 3 % | README con el que una persona ajena instala y corre el sistema, guion de la demo y sustentación final realizada ante el docente. |
 
 ## Matriz RACI
 
@@ -36,8 +42,8 @@ Un mismo integrante puede cubrir más de un rol; el rol de frontend se agregó p
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | 0 | Bananin (integración, demo y entrega) | C | A/R | R | R | R | R | C | I |
 | 1.1 | Lista de datos | I | I | I | I | A/R | R | I | I |
-| 1.2 | Descargar informe | I | I | I | I | A/R | R | C | I |
-| 1.3 | Filtrar datos | I | I | I | I | A/R | R | I | I |
+| 1.2 | Informe descargable | I | I | I | I | A/R | R | C | I |
+| 1.3 | Filtro de datos | I | I | I | I | A/R | R | I | I |
 | 1.4 | Interfaz (historial) | I | I | I | I | C | A/R | C | I |
 | 2.1.1 | Sensor | I | I | A/R | I | C | I | I | I |
 | 2.1.2 | Modelo determinista | C | I | C | A/R | C | I | I | I |
@@ -46,3 +52,6 @@ Un mismo integrante puede cubrir más de un rol; el rol de frontend se agregó p
 | 2.2.2 | Interfaz con texto | I | I | I | I | C | A/R | C | I |
 | 3.1 | Interfaz (ChatBot) | I | I | I | I | C | A/R | C | I |
 | 3.2 | LLM (ChatBot) | I | I | I | C | A/R | I | I | I |
+| 4.1 | Plan del proyecto | A | R | C | C | C | C | C | I |
+| 4.2 | Informe de seguimiento y control | I | A/R | R | R | R | R | I | I |
+| 4.3 | Entrega y cierre | I | A/R | R | R | R | R | C | I |

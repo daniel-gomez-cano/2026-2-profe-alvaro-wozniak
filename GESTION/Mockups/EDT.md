@@ -1,13 +1,14 @@
 ```mermaid
 flowchart TD
     A["Bananin (100%)"]
-    A --> B["1. Historial (30%)"]
+    A --> B["1. Historial (20%)"]
     A --> C["2. Dashboard (60%)"]
     A --> D["3. ChatBot (10%)"]
+    A --> G["4. Gestión del proyecto (10%)"]
 
-    B --> B1["1.1. Lista de datos (10%)"]
-    B --> B2["1.2. Descargar informe (10%)"]
-    B --> B3["1.3. Filtrar datos (5%)"]
+    B --> B1["1.1. Lista de datos (5%)"]
+    B --> B2["1.2. Informe descargable (5%)"]
+    B --> B3["1.3. Filtro de datos (5%)"]
     B --> B4["1.4. Interfaz (5%)"]
 
     C --> C1["2.1. Información del último dato (40%)"]
@@ -20,4 +21,8 @@ flowchart TD
 
     D --> D1["3.1. Interfaz (5%)"]
     D --> D2["3.2. LLM (5%)"]
+
+    G --> G1["4.1. Plan del proyecto (4%)"]
+    G --> G2["4.2. Informe de seguimiento y control (3%)"]
+    G --> G3["4.3. Entrega y cierre (3%)"]
 ```

@@ -104,7 +104,7 @@ Los siete entregables salen de la «distribución del esfuerzo» del `Cronograma
 | E4 | Backend, LLM, tabla de contexto y reglas | 2.2.1 | 14,0 % | 30 |
 | E5 | Dashboard e historial | 2.1.3 / 2.2.2 / 1 | 11,6 % | 25 |
 | E6 | Chatbot | 3 | 9,3 % | 20 |
-| E7 | Integración, pruebas, documentación y demo | 0 | 9,3 % | 20 |
+| E7 | Integración, pruebas, documentación y demo | 0 y 4 | 9,3 % | 20 |
 | | **TOTAL** | | **100 %** | **215** |
 
 ### 1.2 Cronograma: semana de inicio y fin
@@ -463,7 +463,7 @@ Los cortes S1 a S6 (hasta el 4-dic) se calcularon con la v1.0 y no se modifican.
 
 ## 7. Reporte ejecutivo final del seguimiento
 
-Cierre del seguimiento actualizado al **9-dic-2026** (fin del sprint 3). Se actualiza con el corte final del 16-dic.
+Cierre del seguimiento al **9-dic-2026** (fin del sprint 3), el último corte con todas las horas registradas. El docente adelantó la sustentación final del 16 al **10-dic**: las pruebas de aceptación, el ensayo y la demo (A16–A18) se hicieron ese día, y la prueba continua de 7 días (A04, 8 h) no alcanzó a completarse, así que no suma valor ganado. Con el pronóstico de §7.2, el proyecto cierra en ≈ 266–268 h frente a un BAC v2 de 249 h.
 
 ### 7.1 Evolución de SPI y CPI semana a semana
 
