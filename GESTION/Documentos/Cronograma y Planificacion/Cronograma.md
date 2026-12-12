@@ -5,15 +5,15 @@ La versión 1.0 queda en el historial de Git y el seguimiento EVM la conserva pa
 
 ## Fases
 
-| Fase | Periodo | Qué se hizo o se hará | Estado al 5-dic |
+| Fase | Periodo | Qué se hizo o se hará | Estado al cierre (10-dic) |
 |---|---|---|---|
 | 1. Alcance y hardware | 26-oct a 18-nov | Decisión sobre el MQ-135; compra, montaje, calibración y firmware de captura | Terminada |
-| 2. Captura y etiquetado | 19-nov a 4-dic | Captura de 54 bananos (sesiones del 19 al 29-nov), doble etiquetado y concordancia | Terminada; falta la confirmación del bodeguero sobre la guía (A05) |
+| 2. Captura y etiquetado | 19-nov a 4-dic | Captura de 54 bananos (sesiones del 19 al 29-nov), doble etiquetado y concordancia | Terminada (guía validada por el bodeguero el 9-dic) |
 | 3. Clasificación | 19-nov a 4-dic | Limpieza, variables, validación por banano y comparación de 7 modelos | Terminada |
-| 4. Nube | 28-oct a 5-dic | Firmware MQTT/TLS con OTA, broker `bananin.ddns.net`, receptor y TimescaleDB en AWS | Terminada; falta documentarla en el repo (A19) y la prueba de 7 días (A04) |
+| 4. Nube | 28-oct a 5-dic | Firmware MQTT/TLS con OTA, broker `bananin.ddns.net`, receptor y TimescaleDB en AWS | Terminada (evidencia en `main` el 6-dic); la prueba de 7 días (A04) no se completó |
 | 5. Interfaz | 3 a 4-dic | Interfaz React: Inicio, Historial y Chat, con datos de demostración | Terminada |
-| 6. Último sprint de integración | **6 a 9-dic** | Backend `bananin-api`, LLM de decisión, chat, despliegue y prueba de punta a punta | Por hacer |
-| 7. Pruebas, documentación y demo | 10 a 16-dic | Pruebas de aceptación, README, ensayo y demo (H5) | Por hacer |
+| 6. Último sprint de integración | **6 a 9-dic** | Backend `bananin-api`, LLM de decisión, chat, despliegue y prueba de punta a punta | Terminada (9-dic) |
+| 7. Pruebas, documentación y demo | 10 a 16-dic | Pruebas de aceptación, README, ensayo y demo (H5) | Terminada el 10-dic: el docente adelantó la sustentación |
 
 ## Cronograma por actividad (línea base v2)
 
@@ -22,24 +22,24 @@ La versión 1.0 queda en el historial de Git y el seguimiento EVM la conserva pa
 | A01 | Revisar el alcance y decidir sobre el MQ-135 | 26-oct | 27-oct | 4 | Daniel | Decisión registrada en el repo | Aceptada (9-nov) |
 | A02 | Verificar compras, conexiones, calibración y firmware | 26-oct | 29-oct | 14 | Santiago Avalo | Nodo midiendo ambos sensores | Aceptada (18-nov) |
 | A03 | Envío de lecturas por MQTT/TLS al broker | 28-oct | 4-dic | 14 | Edward / Santiago Avalo | Lecturas publicadas con TLS (criterio adaptado) | Aceptada (4-dic) |
-| A04 | Prueba de transmisión continua de 7 días en la nube | 6-dic | 12-dic | 8 | Santiago Avalo | ≥ 95 % de tomas recibidas en TimescaleDB (RNF01) | Por hacer |
-| A05 | Confirmación del bodeguero de la guía de etiquetado E1–E4 | 6-dic | 9-dic | 6 | Edward | Confirmación escrita y guía v1.0 en `main` (RNF16) | Guía en borrador |
+| A04 | Prueba de transmisión continua de 7 días en la nube | 6-dic | 12-dic | 8 | Santiago Avalo | ≥ 95 % de tomas recibidas en TimescaleDB (RNF01) | No completada: la ESP32 no transmitió 7 días seguidos (EV = 0) |
+| A05 | Confirmación del bodeguero de la guía de etiquetado E1–E4 | 6-dic | 9-dic | 6 | Edward | Confirmación escrita y guía v1.0 en `main` (RNF16) | Aceptada (9-dic, validada por el bodeguero) |
 | A06 | Adquirir los bananos e iniciar el seguimiento | 26-oct | 30-oct | 4 | Edward | Bananos con ID único | Aceptada (2-dic) |
-| A07 | Captura de 54 bananos y consolidación del dataset (**CR-01**) | 19-nov | 4-dic | 26 | Edward / John | Dataset de 54 bananos en `main`, con doble etiqueta | Terminada; se acepta con CR-02 |
+| A07 | Captura de 54 bananos y consolidación del dataset (**CR-01**) | 19-nov | 4-dic | 26 | Edward / John | Dataset de 54 bananos en `main`, con doble etiqueta | Aceptada con CR-02 (6-dic) |
 | A08 | Acuerdo entre etiquetadores y kappa ponderado | 16-nov | 4-dic | 4 | Edward | Informe de concordancia | Aceptada (4-dic) |
 | A09 | Limpieza, variables y particiones por banano | 19-nov | 4-dic | 14 | John / Santiago Avalo | Sin fuga entre entrenamiento y validación | Aceptada (4-dic) |
 | A10 | Entrenar y comparar modelos de clasificación | 23-nov | 4-dic | 26 | John | Matrices de confusión y métricas por banano | Aceptada (4-dic) |
-| A11 | Tabla de contexto, compradores, reglas y decisión con LLM | 6-dic | 8-dic | 20 | Daniel | RF15–RF19; misma acción en ≥ 18/20; ≥ 10/12 escenarios | Por hacer |
-| A12 | Clasificador exportado, paridad en vivo y opciones de venta en Inicio | 6-dic | 9-dic | 10 | John / Santiago Useche | `predecir()` en el repo; 3 bananos reales a ±1 etapa | Por hacer |
+| A11 | Tabla de contexto, compradores, reglas y decisión con LLM | 6-dic | 8-dic | 20 | Daniel | RF15–RF19; misma acción en ≥ 18/20; ≥ 10/12 escenarios | Aceptada (9-dic) |
+| A12 | Clasificador exportado, paridad en vivo y opciones de venta en Inicio | 6-dic | 9-dic | 10 | John / Santiago Useche | `predecir()` en el repo; 3 bananos reales a ±1 etapa | Aceptada (9-dic) |
 | A13 | Interfaz: Inicio con el último dato | 3-dic | 4-dic | 12 | Santiago Useche | RF20, RF21 | Aceptada (4-dic) |
 | A14 | Interfaz: Historial, filtros y descarga CSV | 3-dic | 4-dic | 13 | Santiago Useche | RF24–RF27 (CSV) | Aceptada (4-dic) |
-| A15 | Chat con datos almacenados (LLM) | 8-dic | 9-dic | 20 | Daniel | RF28–RF29, 10 preguntas de prueba | Interfaz lista; falta el LLM |
-| A16 | Pruebas de integración y aceptación | 10-dic | 12-dic | 8 | Santiago Useche / todos | Criterios de la EDT verificados | Por hacer |
-| A17 | README, configuración, evidencias y guion de la demo | 10-dic | 15-dic | 9 | Santiago Useche / Daniel | Instalación reproducible (RNF17) | Por hacer |
-| A18 | Demostración de punta a punta y entrega (H5) | 16-dic | 16-dic | 3 | Todos | Demo en vivo completa | Por hacer |
-| A19 | Despliegue en AWS del receptor y TimescaleDB (**nueva**) | 4-dic | 5-dic | 10 | Santiago Avalo | 10 variables llegando cada 10 s; puertos de la base cerrados; plan y compose sin secretos en `main` | Funcionando; falta subir la evidencia a `main` |
-| A20 | Backend `bananin-api` y botón «Medir banano» (**nueva**) | 6-dic | 8-dic | 16 | Santiago Useche / Daniel | La interfaz muestra datos reales sin modo de demostración | Por hacer |
-| A21 | Despliegue de `bananin-api` y prueba de punta a punta (**nueva**) | 8-dic | 9-dic | 8 | Daniel / Santiago Avalo | Un banano real medido de sensor a dashboard y chat | Por hacer |
+| A15 | Chat con datos almacenados (LLM) | 8-dic | 9-dic | 20 | Daniel | RF28–RF29, 10 preguntas de prueba | Aceptada (7-dic) |
+| A16 | Pruebas de integración y aceptación | 10-dic | 12-dic | 8 | Santiago Useche / todos | Criterios de la EDT verificados | Ejecutada el 10-dic (sustentación adelantada) |
+| A17 | README, configuración, evidencias y guion de la demo | 10-dic | 15-dic | 9 | Santiago Useche / Daniel | Instalación reproducible (RNF17) | Ejecutada el 10-dic (README, guion y evidencias en `main`) |
+| A18 | Demostración de punta a punta y entrega (H5) | 16-dic | 16-dic | 3 | Todos | Demo en vivo completa | Ejecutada el 10-dic (demo en vivo ante el docente) |
+| A19 | Despliegue en AWS del receptor y TimescaleDB (**nueva**) | 4-dic | 5-dic | 10 | Santiago Avalo | 10 variables llegando cada 10 s; puertos de la base cerrados; plan y compose sin secretos en `main` | Aceptada (6-dic) |
+| A20 | Backend `bananin-api` y botón «Medir banano» (**nueva**) | 6-dic | 8-dic | 16 | Santiago Useche / Daniel | La interfaz muestra datos reales sin modo de demostración | Aceptada (9-dic) |
+| A21 | Despliegue de `bananin-api` y prueba de punta a punta (**nueva**) | 8-dic | 9-dic | 8 | Daniel / Santiago Avalo | Un banano real medido de sensor a dashboard y chat | Aceptada (9-dic, prueba con el sensor real del 8-dic) |
 | | **Total (BAC v2)** | | | **249** | | | |
 
 Tareas de Jira con la etiqueta `evm-Axx`: cada tarea dice a qué actividad aporta.
@@ -51,8 +51,8 @@ Tareas de Jira con la etiqueta `evm-Axx`: cada tarea dice a qué actividad aport
 | H1. Acta y arranque | 9-oct | Acta firmada | Cumplido |
 | H2. Nodo sensor | 21-oct (real: 18-nov) | Montaje, calibración y transmisión | Cumplido con retraso |
 | H3. Dataset | 18-nov (real: 4-dic) | 54 bananos con doble etiquetado | Cumplido con retraso (CR-01) |
-| H4. Modelos y decisión | 2-dic → **9-dic** | Clasificador validado; LLM, tabla de contexto y reglas | Reprogramado por CR-02 |
-| H5. Integración y entrega | 16-dic | Demo de punta a punta, pruebas y documentación | Sin cambio |
+| H4. Modelos y decisión | 2-dic → **9-dic** | Clasificador validado; LLM, tabla de contexto y reglas | Cumplido el 9-dic (CR-02) |
+| H5. Integración y entrega | 16-dic | Demo de punta a punta, pruebas y documentación | Cumplido el 10-dic (adelantado del 16-dic) |
 
 ## Distribución del esfuerzo por entregable
 
